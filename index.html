@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -19,7 +19,8 @@
    LAYOUT: одна колонка до 520px по центру, крупные кнопки снизу, безопасные зоны iPhone */
 :root{color-scheme:dark;--bg:#0a0a0c;--card:#141418;--line:#232329;--sec:#1c1c22;--sec2:#26262d;--mut:#9799a8;--mut2:#c9cad4;--acc:#aa3a50;--acc2:#d4566e}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:#fff}
+html,body{margin:0;background:var(--bg);color:#fff;touch-action:pan-x pan-y}
+*{touch-action:manipulation}
 body{font:800 16px/1.4 -apple-system,"SF Pro Display",system-ui,sans-serif;font-style:italic;overflow-x:clip}
 button,input{font:inherit;color:inherit}
 .app{max-width:520px;margin:0 auto;min-height:100dvh;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 22px);display:flex;flex-direction:column;gap:14px}
@@ -317,7 +318,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.03-3';
+const UG_VER = '2026.12.03-4';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
@@ -328,6 +329,9 @@ const checkUpdate = () => {
     .catch(() => {});
 };
 setInterval(checkUpdate, 30000);
+/* Запрет увеличения пальцами (iOS Safari игнорирует user-scalable) */
+['gesturestart','gesturechange','gestureend'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive:false }));
+document.addEventListener('touchmove', e => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive:false });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
 try { const s = sessionStorage.getItem('ug_scr'); if (s && R[s]) { V.scr = s; sessionStorage.removeItem('ug_scr'); } } catch(e) {}
 render();
