@@ -68,6 +68,13 @@ input.f{width:100%;height:52px;border-radius:14px;border:1px solid var(--sec2);b
 .demo{align-self:center;padding:5px 10px;border-radius:10px;border:1px dashed var(--mut);font-size:12px;color:var(--mut)}
 .copy{border:0;background:transparent;color:var(--acc2);cursor:pointer;padding:0 0 0 10px;font-size:14px}
 a{color:inherit;text-decoration:none}
+.app.withtabs{padding-bottom:calc(env(safe-area-inset-bottom) + 170px)}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:5;background:linear-gradient(transparent,var(--bg) 22%);padding:18px 18px calc(env(safe-area-inset-bottom) + 8px)}
+.dock>*{max-width:484px;margin-left:auto;margin-right:auto}
+.tabs2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:10px;background:#0d0d10;border:1px solid var(--line);border-radius:20px;padding:6px}
+.tabs2 button{border:0;background:transparent;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;padding:6px 0;border-radius:14px;cursor:pointer;min-height:48px}
+.tabs2 button.on{color:#fff;background:var(--sec)}.tabs2 button.on svg{color:var(--acc2)}
+details summary::-webkit-details-marker{display:none}
 </style>
 </head>
 <body>
@@ -101,6 +108,9 @@ const steps = n => `<div class="steps">${[1,2,3,4].map(i=>`<i class="${i<=n?'on'
 const cardV = (num, name) => `<div class="cardv"><div style="display:flex;justify-content:space-between"><img class="ug" src="${LOGO}" alt="UG"><div class="sm">USD</div></div><div class="num">${num}</div><div class="ft"><span>${esc(name)}</span><span>VISA</span></div></div>`;
 const topupRub = a => a * CFG.rate * (1 + CFG.topFee);
 const gymSub = () => !S.card ? 'Купи карту UG — скидка '+CFG.ugOff+'% и '+CFG.ugFreeMonths+' месяцев подписки' : (S.log.some(l=>l.t==='top') ? 'подписка '+CFG.ugFreeMonths+' мес. активирована' : 'скидка '+CFG.ugOff+'% активирована');
+const opRow = l => `<div class="row sm"><span><span>${l.t==='top'?'Пополнение по СБП':'Выпуск карты'}</span><br><span class="mut">${l.d}</span></span><span>${l.t==='top'?'+'+usd(l.usd):'−'+rub(l.rub)}</span></div>`;
+const TABS = ['card','hist','support','profile'];
+const tabbar = () => `<div class="dock"><button class="btn" data-go="topup">Пополнить по СБП</button><nav class="tabs2">${[['card','Главная','<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'],['hist','История','<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'],['support','Поддержка','<path d="M5 5h14v10H9l-4 4z"/>'],['profile','Профиль','<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>']].map(([k,t,ic])=>`<button class="${V.scr===k?'on':''}" data-go="${k}" aria-label="${t}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><span>${t}</span></button>`).join('')}</nav></div>`;
 const masked = () => S.card ? S.card.num.slice(0,4)+' '+S.card.num.slice(4,6)+'•• •••• '+S.card.num.slice(-4) : '•••• •••• •••• ••••';
 
 const R = {
@@ -162,9 +172,32 @@ const R = {
     ${top('home','<span style="font-size:24px" class="mut">UG КАРТА</span>')}
     ${cardV(masked(), S.card.name)}
     <div class="box"><div class="lbl">БАЛАНС</div><div class="big">${usd(S.bal)}</div></div>
-    <div class="grid2"><button class="btn" data-go="topup" style="font-size:17px">Пополнить</button><button class="btn2" data-act="req" style="height:58px">Реквизиты</button></div>
-    ${S.log.filter(l=>l.t==='top').length ? `<div class="box" style="padding:6px 16px"><div style="padding:8px 0 4px">История</div>${S.log.slice().reverse().slice(0,4).map(l=>`<div class="row sm"><span class="mut">${l.t==='top'?'Пополнение':'Выпуск карты'} · ${l.d}</span><span>${l.t==='top'?'+'+usd(l.usd):rub(l.rub)}</span></div>`).join('')}</div>` : ''}
-    <button class="box item" data-go="gym" style="margin-top:auto;width:100%;text-align:left;cursor:pointer">${ICO.gym}<div style="flex:1"><div>Universal Gym · ${gymSub()}</div><div class="sm mut">Открыть Universal Gym</div></div><span class="go" style="width:40px;height:40px">${ICO.go}</span></button>`,
+    <button class="btn2" data-act="req">Реквизиты карты</button>
+    ${S.log.length ? `<div class="box" style="padding:6px 16px"><div class="item" style="justify-content:space-between;padding:8px 0 4px"><span>Последние операции</span><button class="copy" data-go="hist">Все</button></div>${S.log.slice().reverse().slice(0,2).map(opRow).join('')}</div>` : ''}
+    <button class="box item" data-go="gym" style="width:100%;text-align:left;cursor:pointer">${ICO.gym}<div style="flex:1"><div>Universal Gym · ${gymSub()}</div><div class="sm mut">Открыть Universal Gym</div></div><span class="go" style="width:40px;height:40px">${ICO.go}</span></button>`,
+
+  hist: () => `
+    <div class="top"><span style="font-size:24px">История</span></div>
+    ${S.log.length ? `<div class="box" style="padding:6px 16px">${S.log.slice().reverse().map(opRow).join('')}</div>` : '<div class="box mut">Операций пока нет</div>'}
+    <div class="note">Демо: здесь только выпуск и пополнения. Покупки (например, Claude, ChatGPT) появятся с настоящей картой</div>`,
+
+  support: () => `
+    <div class="top"><span style="font-size:24px">Поддержка</span></div>
+    <button class="btn" data-act="chat">Написать в поддержку</button>
+    <div class="box" style="padding:4px 16px">
+      ${[['Как пополнить карту?','Нажми «Пополнить», выбери сумму и оплати через СБП из приложения своего банка.'],['Где номер карты и CVV?','На главной — «Реквизиты карты». Там же адрес для оплаты подписок.'],['Почему не прошла оплата?','Проверь баланс и адрес в реквизитах. Если не помогло — напиши нам.'],['Как получить бонус Universal Gym?','Скидка открывается после покупки карты, подписка — после первого пополнения.']].map(([q,a])=>`<details class="row" style="display:block"><summary style="cursor:pointer;list-style:none">${q}</summary><div class="sm mut" style="padding-top:8px;font-weight:700">${a}</div></details>`).join('')}
+    </div>`,
+
+  profile: () => `
+    <div class="top"><span style="font-size:24px">Профиль</span></div>
+    <div class="box" style="padding:4px 16px">
+      <div class="row"><span class="mut">Имя</span><span>${esc(S.card.name)}</span></div>
+      <div class="row"><span class="mut">Проверка паспорта</span><span>${S.kyc?'пройдена':'не пройдена'}</span></div>
+      <div class="row"><span class="mut">Карта</span><span>•••• ${S.card.num.slice(-4)}</span></div>
+    </div>
+    <button class="box item" data-go="gym" style="width:100%;text-align:left;cursor:pointer">${ICO.gym}<div style="flex:1"><div>Бонусы Universal Gym</div><div class="sm mut">${gymSub()}</div></div><span class="go" style="width:40px;height:40px">${ICO.go}</span></button>
+    <button class="btn2" data-go="home">Выйти на главный экран</button>
+    <button class="btn2" data-act="reset">Сбросить демо</button>`,
 
   topup: () => {
     const r = topupRub(V.amt);
@@ -218,7 +251,7 @@ const R = {
 const sheet = html => { $('sheetIn').innerHTML = html; $('sheet').classList.add('on'); };
 const close = () => $('sheet').classList.remove('on');
 const go = scr => { V.scr = scr; render(); window.scrollTo(0,0); };
-const render = () => { if ((V.scr==='card'||V.scr==='issue4'||V.scr==='gym') && !S.card) V.scr='issue1'; $('app').innerHTML = R[V.scr](); };
+const render = () => { if ((['card','issue4','gym'].concat(TABS)).includes(V.scr) && !S.card) V.scr='issue1'; const t = TABS.includes(V.scr); $('app').classList.toggle('withtabs', t); $('app').innerHTML = R[V.scr]() + (t ? tabbar() : ''); };
 const today = () => new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
 const sbp = (sum, then) => sheet(`<div class="lbl">ОПЛАТА ЧЕРЕЗ СБП · ДЕМО</div><div class="big">${rub(sum)}</div><div class="mut" style="font-weight:700">Здесь откроется приложение твоего банка. В демо деньги не списываются.</div><button class="btn" id="ok">Оплачено</button><button class="btn2" data-act="close">Отмена</button>`) || ($('ok').onclick = () => { close(); then(); });
 
@@ -246,6 +279,7 @@ const ACT = {
   req: () => sheet(`<div class="lbl">РЕКВИЗИТЫ КАРТЫ · ДЕМО</div>
     ${[['Номер', S.card.num.replace(/(.{4})/g,'$1 ').trim()],['Срок', S.card.exp],['CVV', S.card.cvv],['Имя', S.card.name],['Адрес (биллинг)','[адрес выдаст Aura]']].map(([k,v])=>`<div class="row"><span class="mut">${k}</span><span>${esc(v)}<button class="copy" data-copy="${esc(v)}">Копировать</button></span></div>`).join('')}
     <div class="note">Этот номер ненастоящий — оплатить им нельзя</div><button class="btn2" data-act="close">Закрыть</button>`),
+  chat: () => sheet(`<div class="lbl">ПОДДЕРЖКА · ДЕМО</div><div style="font-weight:700">Здесь откроется чат поддержки в Telegram. Ссылку поставим, когда будет аккаунт поддержки.</div><button class="btn2" data-act="close">Понятно</button>`),
   apay: () => sheet(`<div class="lbl">APPLE PAY</div><div style="font-weight:700">Карта добавится в Wallet, когда подключим Aura. Для России нужно сменить регион iPhone.</div><button class="btn2" data-act="close">Понятно</button>`),
   reset: () => sheet(`<div style="font-size:20px">Сбросить демо?</div><div class="mut" style="font-weight:700">Удалятся карта, баланс и операции. Это только в этом браузере.</div><button class="btn" id="ok">Сбросить</button><button class="btn2" data-act="close">Отмена</button>`) || ($('ok').onclick = () => { S = fresh(); save(); V.promo=''; V.promoOk=false; close(); go('home'); }),
   close
