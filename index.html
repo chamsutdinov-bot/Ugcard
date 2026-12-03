@@ -78,7 +78,7 @@ a{color:inherit;text-decoration:none}
 input.fin:focus-visible{outline:none}
 .cp{width:44px;height:44px;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;border-radius:12px;flex:none}
 .cp.done svg{stroke:#d4566e}
-.sheet .in{max-height:92dvh;overflow-y:auto}
+.sheet .in{max-height:92dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
 .flip{display:block;width:100%;padding:0;border:0;background:transparent;perspective:1200px;cursor:pointer;text-align:left}
 .flip .inner{position:relative;transition:transform .5s ease;transform-style:preserve-3d}
 .flip.flipped .inner{transform:rotateY(180deg)}
@@ -346,7 +346,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.03-12';
+const UG_VER = '2026.12.03-13';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
