@@ -90,6 +90,12 @@ input.fin:focus-visible{outline:none}
 .back .cvvb{background:#e9e9ee;color:#111;padding:6px 14px;border-radius:6px;font-style:normal;letter-spacing:2px}
 .back .ft{padding:0 20px}
 @media (prefers-reduced-motion:reduce){.flip .inner{transition:none}}
+.compact{gap:9px!important;padding-top:14px!important}
+.compact .fld{gap:3px}.compact .fld .sm{font-size:11px}
+.compact .fv{min-height:42px;font-size:15px;border-radius:12px}
+.compact .fin{height:40px;font-size:16px}
+.compact .cp{width:38px;height:38px}
+.compact .grid2{gap:8px}
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:5;background:linear-gradient(transparent,var(--bg) 22%);padding:18px 18px calc(env(safe-area-inset-bottom) + 8px)}
 .dock>*{max-width:484px;margin-left:auto;margin-right:auto}
 .tabs2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:10px;background:#0d0d10;border:1px solid var(--line);border-radius:20px;padding:6px}
@@ -192,7 +198,7 @@ const R = {
     <div class="bottom"><button class="btn" data-go="topup">Пополнить карту</button></div>`,
 
   card: () => `
-    ${top('home','<span style="font-size:24px" class="mut">UG КАРТА</span>')}
+    <div class="top"><span style="font-size:24px" class="mut">UG КАРТА</span></div>
     ${cardFlip()}
     <div class="note" style="margin-top:-4px">Нажми на карту — увидишь номер, срок и CVV</div>
     <div class="box"><div class="lbl">БАЛАНС</div><div class="big">${usd(S.bal)}</div></div>
@@ -272,7 +278,7 @@ const R = {
   }
 };
 
-const sheet = html => { $('sheetIn').innerHTML = html; $('sheet').classList.add('on'); };
+const sheet = (html, cls) => { const s=$('sheetIn'); s.className='in'+(cls?' '+cls:''); s.innerHTML = html; $('sheet').classList.add('on'); };
 const close = () => { $('sheet').classList.remove('on'); document.querySelectorAll('.flip.flipped').forEach(f => f.classList.remove('flipped')); };
 const go = scr => { V.scr = scr; render(); window.scrollTo(0,0); };
 const render = () => { if ((['card','issue4','gym'].concat(TABS)).includes(V.scr) && !S.card) V.scr='issue1'; const t = TABS.includes(V.scr); $('app').classList.toggle('withtabs', t); $('app').innerHTML = R[V.scr]() + (t ? tabbar() : ''); };
@@ -303,15 +309,13 @@ const ACT = {
   req: () => {
     const f = (label, val, copy=true) => `<div class="fld"><div class="sm mut">${label}</div><div class="fv"><span style="${copy?'':'color:var(--mut)'}">${esc(val)}</span>${copy?'':''}${copy?`<button class="cp" data-copy="${esc(val)}" aria-label="Копировать ${label}">${ICO.copy}</button>`:''}</div></div>`;
     const lat = S.card.latin || '';
-    sheet(`<div style="width:44px;height:5px;border-radius:3px;background:#3a3a44;align-self:center;margin:-6px 0 2px"></div><div style="font-size:22px">Данные карты</div>
+    sheet(`<div style="width:44px;height:5px;border-radius:3px;background:#3a3a44;align-self:center;margin:-6px 0 2px"></div><div style="font-size:20px">Данные карты</div>
     ${f('Номер карты', S.card.num.replace(/(.{4})/g,'$1 ').trim())}
     <div class="grid2">${f('Срок', S.card.exp.replace('/',' / '))}${f('CVV', S.card.cvv)}</div>
-    <div style="font-size:22px;margin-top:6px">Биллинговый адрес</div>
-    <div class="sm mut" style="font-weight:700;margin-top:-8px">Вводи эти данные при оплате на сайтах (Claude, ChatGPT и др.)</div>
-    <div class="fld"><label class="sm mut" for="lat">Имя и фамилия (латиницей)</label><div class="fv"><input id="lat" class="fin" value="${esc(lat)}" placeholder="Ivan Ivanov" autocomplete="off" autocapitalize="words"><button class="cp" data-act="copyLat" aria-label="Копировать имя">${ICO.copy}</button></div></div>
-    ${f('Страна (Country)', 'выдаст Aura', false)}${f('Город (City)', 'выдаст Aura', false)}${f('Адрес (Address line 1)', 'выдаст Aura', false)}${f('Индекс (ZIP / Postal code)', 'выдаст Aura', false)}
-    <div class="note">Демо: номер ненастоящий, адрес появится после подключения Aura</div>
-    <button class="btn2" data-act="close">Закрыть</button>`);
+    <div style="font-size:17px;margin-top:4px">Биллинговый адрес <span class="sm mut">— для оплаты на сайтах</span></div>
+    <div class="fld"><label class="sm mut" for="lat">Имя латиницей</label><div class="fv"><input id="lat" class="fin" value="${esc(lat)}" placeholder="Ivan Ivanov" autocomplete="off" autocapitalize="words"><button class="cp" data-act="copyLat" aria-label="Копировать имя">${ICO.copy}</button></div></div>
+    <div class="grid2">${f('Страна', 'выдаст Aura', false)}${f('Город', 'выдаст Aura', false)}</div><div class="grid2" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">${f('Адрес', 'выдаст Aura', false)}${f('Индекс', '—', false)}</div>
+    <div class="note">Демо · свайп вниз — закрыть</div>`, 'compact');
     const inp = $('lat'); inp.addEventListener('input', () => { S.card.latin = inp.value.replace(/[^A-Za-z \-']/g,''); if (inp.value !== S.card.latin) inp.value = S.card.latin; save(); });
   },
   flip: () => { const f = document.querySelector('.flip'); if (!f) return; f.classList.add('flipped'); setTimeout(ACT.req, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 480); },
@@ -333,7 +337,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.03-6';
+const UG_VER = '2026.12.03-7';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
