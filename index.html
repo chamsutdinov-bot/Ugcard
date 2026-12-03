@@ -303,7 +303,7 @@ const ACT = {
   req: () => {
     const f = (label, val, copy=true) => `<div class="fld"><div class="sm mut">${label}</div><div class="fv"><span style="${copy?'':'color:var(--mut)'}">${esc(val)}</span>${copy?'':''}${copy?`<button class="cp" data-copy="${esc(val)}" aria-label="Копировать ${label}">${ICO.copy}</button>`:''}</div></div>`;
     const lat = S.card.latin || '';
-    sheet(`<div style="font-size:22px">Данные карты</div>
+    sheet(`<div style="width:44px;height:5px;border-radius:3px;background:#3a3a44;align-self:center;margin:-6px 0 2px"></div><div style="font-size:22px">Данные карты</div>
     ${f('Номер карты', S.card.num.replace(/(.{4})/g,'$1 ').trim())}
     <div class="grid2">${f('Срок', S.card.exp.replace('/',' / '))}${f('CVV', S.card.cvv)}</div>
     <div style="font-size:22px;margin-top:6px">Биллинговый адрес</div>
@@ -333,7 +333,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.03-5';
+const UG_VER = '2026.12.03-6';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
@@ -343,6 +343,18 @@ const checkUpdate = () => {
     .then(t => { const m = t.match(/UG_VER = '([^']+)'/); if (m && m[1] !== UG_VER) { try { sessionStorage.setItem('ug_scr', V.scr); } catch(e) {} location.reload(); } })
     .catch(() => {});
 };
+/* Свайп назад: окно закрывается свайпом вниз или вправо, карта переворачивается обратно */
+{
+  const el = $('sheetIn'); let sx=0, sy=0, dx=0, dy=0, on=false;
+  el.addEventListener('touchstart', e => { if (e.touches.length!==1) return; on=true; sx=e.touches[0].clientX; sy=e.touches[0].clientY; dx=dy=0; el.style.transition='none'; }, { passive:true });
+  el.addEventListener('touchmove', e => { if (!on) return; dx=e.touches[0].clientX-sx; dy=e.touches[0].clientY-sy;
+    if (dy>0 && Math.abs(dy)>Math.abs(dx) && el.scrollTop<=0) el.style.transform='translateY('+dy+'px)';
+    else if (dx>0 && Math.abs(dx)>Math.abs(dy)) el.style.transform='translateX('+dx+'px)'; }, { passive:true });
+  el.addEventListener('touchend', () => { if (!on) return; on=false; el.style.transition='transform .2s ease';
+    const shut = (dy>90 && Math.abs(dy)>Math.abs(dx) && el.scrollTop<=0) || (dx>90 && Math.abs(dx)>Math.abs(dy));
+    if (shut) { el.style.transform = dy>dx ? 'translateY(100%)' : 'translateX(100%)'; setTimeout(()=>{ close(); el.style.transform=''; el.style.transition=''; }, 180); }
+    else el.style.transform=''; });
+}
 setInterval(checkUpdate, 30000);
 /* Запрет увеличения пальцами (iOS Safari игнорирует user-scalable) */
 ['gesturestart','gesturechange','gestureend'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive:false }));
