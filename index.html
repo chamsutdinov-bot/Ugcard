@@ -115,8 +115,7 @@ const masked = () => S.card ? S.card.num.slice(0,4)+' '+S.card.num.slice(4,6)+'�
 
 const R = {
   home: () => `
-    ${WM}
-    <h1 style="padding-top:6px">Куда заходим?</h1>
+    <div style="height:8px"></div>
     <button class="box tile" data-go="${S.card?'gym':'issue1'}" style="${S.card?'border-color:var(--acc2)':''}">${S.card?ICO.gym:ICO.lock}
       <div class="item" style="justify-content:space-between;align-items:flex-end;width:100%"><div><div class="t">Universal Gym</div><div class="mut">${gymSub()}</div>${S.card?'':'<div class="sm" style="color:var(--acc2);margin-top:6px">Работает после покупки карты UG</div>'}</div><span class="go">${ICO.go}</span></div></button>
     <button class="box tile" data-go="${S.card?'card':'issue1'}"><span aria-hidden="true"></span>
@@ -296,7 +295,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.03-1';
+const UG_VER = '2026.12.03-2';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
