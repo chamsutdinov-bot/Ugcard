@@ -150,7 +150,7 @@ const topupRub = a => a * CFG.rate * (1 + CFG.topFee);
 const gymSub = () => !S.card ? 'Купи карту UG — скидка '+CFG.ugOff+'% и '+CFG.ugFreeMonths+' месяцев подписки' : (S.log.some(l=>l.t==='top') ? 'подписка '+CFG.ugFreeMonths+' мес. активирована' : 'скидка '+CFG.ugOff+'% активирована');
 const opRow = l => `<div class="row sm"><span><span>${l.t==='top'?'Пополнение по СБП':'Выпуск карты'}</span><br><span class="mut">${l.d}</span></span><span>${l.t==='top'?'+'+usd(l.usd):'−'+rub(l.rub)}</span></div>`;
 const TABS = ['card','hist','support','profile'];
-const tabbar = () => `<div class="dock"><button class="btn sbpb" data-go="topup"><img src="${SBP}" alt="" class="sbpi">Пополнить по СБП</button><nav class="tabs2">${[['card','Главная','<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'],['hist','История','<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'],['support','Поддержка','<path d="M5 5h14v10H9l-4 4z"/>'],['profile','Профиль','<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>']].map(([k,t,ic])=>`<button class="${V.scr===k?'on':''}" data-go="${k}" aria-label="${t}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><span>${t}</span></button>`).join('')}</nav></div>`;
+const tabbar = () => `<div class="dock"><button class="btn sbpb" data-go="topup"><img src="${SBP}" alt="" class="sbpi">Пополнить</button><nav class="tabs2">${[['card','Главная','<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'],['hist','История','<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'],['support','Поддержка','<path d="M5 5h14v10H9l-4 4z"/>'],['profile','Профиль','<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>']].map(([k,t,ic])=>`<button class="${V.scr===k?'on':''}" data-go="${k}" aria-label="${t}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><span>${t}</span></button>`).join('')}</nav></div>`;
 const cardFlip = () => `<button class="flip" data-act="flip" aria-label="Показать данные карты"><div class="inner">${cardV(masked(), S.card.name)}<div class="cardv back" aria-hidden="true"><div class="band"></div><div class="cvvl"><span class="sm">CVV</span><span class="cvvb">•••</span></div><div class="ft"><span>UG</span><span>VISA</span></div></div></div></button>`;
 const masked = () => S.card ? S.card.num.slice(0,4)+' '+S.card.num.slice(4,6)+'•• •••• '+S.card.num.slice(-4) : '•••• •••• •••• ••••';
 
@@ -349,7 +349,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.03-14';
+const UG_VER = '2026.12.03-15';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
