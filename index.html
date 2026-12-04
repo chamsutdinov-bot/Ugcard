@@ -88,10 +88,17 @@ input.fin:focus-visible{outline:none}
 .docs button{background:none;border:0;padding:4px 0;color:var(--mut);font-size:12px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .row>span{min-width:0}
 .row span.wr{white-space:normal;padding-right:3px}
-.crow{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.crow{display:flex;gap:8px;align-items:stretch}
 .crow::-webkit-scrollbar{display:none}
-.citem{flex:0 0 86%;scroll-snap-align:start;scroll-margin-left:16px;padding:0;border:0;background:none;text-align:left;cursor:pointer}
-.cadd{flex:0 0 13%;min-width:44px;scroll-snap-align:end;border-radius:22px;border:1px dashed var(--sec2);background:var(--card);display:grid;place-items:center;cursor:pointer}
+.citem{flex:1 1 0;min-width:0;container-type:inline-size;padding:0;border:0;background:none;text-align:left;cursor:pointer}
+.crow.multi .cardv{padding:6cqw;border-radius:7cqw}
+.crow.multi .cardv .num{font-size:6.6cqw;letter-spacing:.4cqw}
+.crow.multi .cardv .ft,.crow.multi .cardv .sm{font-size:4.2cqw}
+.crow.multi .cardv .chip{font-size:3.8cqw;padding:1.4cqw 3cqw}
+.crow.multi .cardv .tagc{gap:1.6cqw}
+.crow.multi .citem:not(.act){opacity:.75}
+.crow.multi .citem.act .cardv{border-color:var(--acc2)}
+.cadd{flex:0 0 40px;border-radius:22px;border:1px dashed var(--sec2);background:var(--card);display:grid;place-items:center;cursor:pointer}
 .cardv.t-std,.tc-img.t-std{background-image:var(--sbg)}
 .cardv.t-prem,.tc-img.t-prem{background-image:var(--pbg)}
 .tcard{display:block;width:100%;text-align:left;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px;overflow:hidden}
@@ -283,8 +290,8 @@ const R = {
 
   card: () => `
     <div class="top"><span style="font-size:24px" class="mut">UG КАРТА</span></div>
-    <div class="crow" id="crow">${S.cards.map((c,i) => i===S.ci ? `<div class="citem">${cardFlip()}</div>` : `<button class="citem" data-pick="${i}" aria-label="Карта •••• ${c.num.slice(-4)}">${cardV(maskOf(c), c.name, c)}</button>`).join('')}<button class="cadd" data-act="addCard" aria-label="Выпустить новую карту"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--acc2)" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
-    <div class="note" style="margin-top:-4px">Нажми на карту — увидишь номер, срок и CVV${S.cards.length>1?' · листай, чтобы выбрать другую':''}</div>
+    <div class="crow${S.cards.length>1?' multi':''}" id="crow">${S.cards.map((c,i) => i===S.ci ? `<div class="citem act">${cardFlip()}</div>` : `<button class="citem" data-pick="${i}" aria-label="Карта •••• ${c.num.slice(-4)}">${cardV(maskOf(c), c.name, c)}</button>`).join('')}<button class="cadd" data-act="addCard" aria-label="Выпустить новую карту"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--acc2)" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <div class="note" style="margin-top:-4px">Нажми на карту — увидишь номер, срок и CVV${S.cards.length>1?' · нажми на другую, чтобы выбрать':''}</div>
     <div class="box"><div class="lbl">БАЛАНС · ${tarCard().n.toUpperCase()} •••• ${S.card.num.slice(-4)}</div><div class="big">${usd(S.card.bal||0)}</div></div>
 
     ${S.log.length ? `<div class="box" style="padding:6px 16px"><div class="item" style="justify-content:space-between;padding:8px 0 4px"><span>Последние операции</span><button class="copy" data-go="hist">Все</button></div>${S.log.slice().reverse().slice(0,2).map(opRow).join('')}</div>` : ''}
@@ -426,7 +433,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.04-07';
+const UG_VER = '2026.12.04-08';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
