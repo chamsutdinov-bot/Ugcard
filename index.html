@@ -96,7 +96,7 @@ input.fin:focus-visible{outline:none}
 .cardv{backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translateZ(0)}
 .wpeek,.wlast,.wopen{will-change:transform}
 .wlast{display:block;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer;position:relative;z-index:2}
-.wopen{position:relative;z-index:2}
+.wopen{position:relative;z-index:2;touch-action:none}
 .xb{width:40px;height:40px;border-radius:20px;border:0;background:var(--sec);color:#fff;font-size:18px;cursor:pointer}
 .cardv,.cardv *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.cardv img{pointer-events:none}
 @keyframes wup{from{transform:translateY(24px) scale(.96);opacity:.5}to{transform:none;opacity:1}}
@@ -469,7 +469,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.04-18';
+const UG_VER = '2026.12.04-19';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
@@ -508,7 +508,7 @@ document.addEventListener('touchmove', e => { if (e.touches && e.touches.length 
   document.addEventListener('touchstart', e => { const c = e.target.closest('.wopen'); if (!c || e.touches.length!==1 || V.scr!=='card' || V.open==null) { el=null; return; }
     el=c; sy=e.touches[0].clientY; sx=e.touches[0].clientX; dy=0; drag=false; }, { passive:true });
   document.addEventListener('touchmove', e => { if (!el) return; const y=e.touches[0].clientY-sy, x=e.touches[0].clientX-sx;
-    if (!drag) { if (y>8 && y>Math.abs(x) && scrollY<=0) drag=true; else if (Math.abs(y)>8 || Math.abs(x)>8) { el=null; return; } else return; }
+    if (!drag) { if (y>6 && y>Math.abs(x)) drag=true; else if (Math.abs(y)>8 || Math.abs(x)>8) { el=null; return; } else return; }
     e.preventDefault(); dy=Math.max(0,y); el.style.transition='none'; el.style.transform=`translateY(${dy*0.85}px) scale(${1-Math.min(dy,300)/3000})`;
     [...el.parentElement.children].forEach(n => { if (n!==el && !n.classList.contains('top') && !n.classList.contains('dock') && !n.classList.contains('tabs2')) n.style.opacity = String(Math.max(0, 1-dy/220)); }); }, { passive:false });
   document.addEventListener('touchend', () => { if (!el) return; const c=el; el=null; if (!drag) return;
