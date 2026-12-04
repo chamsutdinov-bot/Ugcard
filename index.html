@@ -91,9 +91,12 @@ input.fin:focus-visible{outline:none}
 .wstack{display:flex;flex-direction:column}
 .wpeek{display:block;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer;aspect-ratio:4.6;overflow:hidden;border-radius:22px 22px 0 0;margin-bottom:-8%;position:relative}
 .wpeek .cardv,.wfront .cardv{box-shadow:0 -8px 20px rgba(0,0,0,.55)}
-.wfront{position:relative;animation:wup .28s ease}
-@keyframes wup{from{transform:translateY(-14px);opacity:.6}to{transform:none;opacity:1}}
-@media (prefers-reduced-motion:reduce){.wfront{animation:none}}
+.wlast{display:block;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer;position:relative}
+.wopen{animation:wup .3s ease}
+.xb{width:40px;height:40px;border-radius:20px;border:0;background:var(--sec);color:#fff;font-size:18px;cursor:pointer}
+.cardv,.cardv *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.cardv img{pointer-events:none}
+@keyframes wup{from{transform:translateY(24px) scale(.96);opacity:.5}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.wopen{animation:none}}
 .addb{width:40px;height:40px;border-radius:20px;border:0;background:var(--acc);display:grid;place-items:center;cursor:pointer;flex:none}
 .cardv.t-std,.tc-img.t-std{background-image:var(--sbg)}
 .cardv.t-prem,.tc-img.t-prem{background-image:var(--pbg)}
@@ -189,7 +192,7 @@ document.documentElement.style.setProperty('--cbg', `url(${CARDBG})`);
 document.documentElement.style.setProperty('--pbg', `url(${PREMBG})`);
 document.documentElement.style.setProperty('--sbg', `url(${typeof SUBBG!=='undefined'?SUBBG:CARDBG})`);
 document.documentElement.style.setProperty('--gbg', `url(${GYMBG})`);
-const cardV = (num, name, c = S.card) => `<div class="cardv ${c ? (c.tar==='std' ? 't-std' : 't-prem') : ''}"><div style="display:flex;justify-content:space-between"><img class="ug" src="${LOGO}" alt="UG"><div class="tagc"><span class="chip">${c && c.tar==='std' ? 'Для подписок' : c && c.tar==='prem' ? 'Премиум · для всего' : 'Для всего'}</span><span class="sm">USD</span></div></div><div class="num">${num}</div><div class="ft"><span>${esc(name)}</span><span>VISA</span></div></div>`;
+const cardV = (num, name, c = S.card) => `<div class="cardv ${c ? (c.tar==='std' ? 't-std' : 't-prem') : ''}"><div style="display:flex;justify-content:space-between"><img class="ug" src="${LOGO}" alt="UG" draggable="false"><div class="tagc"><span class="chip">${c && c.tar==='std' ? 'Для подписок' : c && c.tar==='prem' ? 'Премиум · для всего' : 'Для всего'}</span><span class="sm">USD</span></div></div><div class="num">${num}</div><div class="ft"><span>${esc(name)}</span><span>VISA</span></div></div>`;
 const TAR = { std:{ n:'UG Подписки', d:'Для оплаты подписок и сервисов: музыка, кино, ИИ, игры', p:2990, base:1650, fee:0, tx:0.20, rate:94.2 }, prem:{ n:'UG Премиум', d:'Для всего: подписки, покупки, поездки. Лучший курс, без комиссий', p:9990, base:1650, fee:0, tx:0, rate:89.2 } };
 const tarSel = () => TAR[V.tar] || TAR.prem;
 const tarCard = () => TAR[(S.card && S.card.tar) || 'prem'];
@@ -201,6 +204,16 @@ const opRow = l => `<div class="row sm"><span><span>${l.t==='top'?'Пополн�
 const TABS = ['card','hist','support','profile'];
 const tabbar = () => `<div class="dock"><button class="btn sbpb" data-go="topup"><img src="${SBP}" alt="" class="sbpi">Пополнить</button><nav class="tabs2">${[['card','Главная','<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'],['hist','История','<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'],['support','Поддержка','<path d="M5 5h14v10H9l-4 4z"/>'],['profile','Профиль','<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>']].map(([k,t,ic])=>`<button class="${V.scr===k?'on':''}" data-go="${k}" aria-label="${t}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><span>${t}</span></button>`).join('')}</nav></div>`;
 const cardFlip = () => `<button class="flip" data-act="flip" aria-label="Показать данные карты"><div class="inner">${cardV(masked(), S.card.name)}<div class="cardv back" aria-hidden="true"><div class="band"></div><div class="cvvl"><span class="sm">CVV</span><span class="cvvb">•••</span></div><div class="ft"><span>UG</span><span>VISA</span></div></div></div></button>`;
+const reqHTML = () => {
+  const f = (label, val, copy=true) => `<div class="fld"><div class="sm mut">${label}</div><div class="fv"><span style="${copy?'':'color:var(--mut)'}">${esc(val)}</span>${copy?`<button class="cp" data-copy="${esc(val)}" aria-label="Копировать ${label}">${ICO.copy}</button>`:''}</div></div>`;
+  const lat = S.card.latin || '';
+  return `${f('Номер карты', S.card.num.replace(/(.{4})/g,'$1 ').trim())}
+    <div class="grid2">${f('Срок', S.card.exp.replace('/',' / '))}${f('CVV', S.card.cvv)}</div>
+    <div style="font-size:17px;margin-top:4px">Биллинговый адрес <span class="sm mut">— для оплаты на сайтах</span></div>
+    <div class="fld"><label class="sm mut" for="lat">Имя латиницей</label><div class="fv"><input id="lat" class="fin" value="${esc(lat)}" placeholder="Ivan Ivanov" autocomplete="off" autocapitalize="words"><button class="cp" data-act="copyLat" aria-label="Копировать имя">${ICO.copy}</button></div></div>
+    <div class="grid2">${f('Страна', 'выдаст Aura', false)}${f('Город', 'выдаст Aura', false)}</div><div class="grid2" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">${f('Адрес', 'выдаст Aura', false)}${f('Индекс', '—', false)}</div>`;
+};
+const bindLat = () => { const inp = $('lat'); if (!inp) return; inp.addEventListener('input', () => { S.card.latin = inp.value.replace(/[^A-Za-z \-']/g,''); if (inp.value !== S.card.latin) inp.value = S.card.latin; save(); }); };
 const maskOf = c => c ? c.num.slice(0,4)+' '+c.num.slice(4,6)+'•• •••• '+c.num.slice(-4) : '•••• •••• •••• ••••';
 const masked = () => maskOf(S.card);
 
@@ -284,14 +297,17 @@ const R = {
     <div class="box">${['Номер, срок и CVV — нажми на карту','Адрес для оплаты подписок — там же','Пополни карту — получишь абонемент Universal Gym'].map(t=>`<div class="item" style="padding:6px 0">${ICO.ok}<span>${t}</span></div>`).join('')}</div>
     <div class="bottom"><button class="btn" data-go="topup">Пополнить карту</button></div>`,
 
-  card: () => `
-    <div class="top" style="justify-content:space-between"><span style="font-size:24px" class="mut">UG КАРТА</span><button class="addb" data-act="addCard" aria-label="Выпустить новую карту"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
-    <div class="wstack">${S.cards.map((c,i) => i===S.ci ? '' : `<button class="wpeek" data-pick="${i}" aria-label="Карта ${TAR[c.tar||'prem'].n} •••• ${c.num.slice(-4)}">${cardV(maskOf(c), c.name, c)}</button>`).join('')}<div class="wfront">${cardFlip()}</div></div>
-    <div class="note" style="margin-top:-4px">Нажми на карту — увидишь номер, срок и CVV${S.cards.length>1?' · нажми на карту сверху, чтобы открыть её':''}</div>
-    <div class="box"><div class="lbl">БАЛАНС · ${tarCard().n.toUpperCase()} •••• ${S.card.num.slice(-4)}</div><div class="big">${usd(S.card.bal||0)}</div></div>
-
+  card: () => {
+    const hdr = `<div class="top" style="justify-content:space-between"><span style="font-size:24px" class="mut">UG КАРТА</span><button class="addb" data-act="addCard" aria-label="Выпустить новую карту"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>`;
+    if (V.open == null || !S.cards[V.open]) { const n = S.cards.length; return `${hdr}
+    <div class="wstack">${S.cards.map((c,i) => `<button class="${i<n-1?'wpeek':'wlast'}" data-open="${i}" aria-label="Открыть ${TAR[c.tar||'prem'].n} •••• ${c.num.slice(-4)}">${cardV(maskOf(c), c.name, c)}</button>`).join('')}</div>
+    <div class="note">Нажми на карту — откроются данные, баланс и операции</div>`; }
+    return `<div class="top" style="justify-content:space-between"><span style="font-size:20px">${tarCard().n}</span><button class="xb" data-act="closeCard" aria-label="Закрыть карту">✕</button></div>
+    <div class="wopen">${cardV(masked(), S.card.name)}</div>
+    <div class="box"><div class="lbl">БАЛАНС</div><div class="big">${usd(S.card.bal||0)}</div></div>
+    <div class="box"><div style="font-size:20px;margin-bottom:4px">Данные карты</div>${reqHTML()}</div>
     ${S.log.length ? `<div class="box" style="padding:6px 16px"><div class="item" style="justify-content:space-between;padding:8px 0 4px"><span>Последние операции</span><button class="copy" data-go="hist">Все</button></div>${S.log.slice().reverse().slice(0,2).map(opRow).join('')}</div>` : ''}
-    <button class="box item" data-go="gym" style="width:100%;text-align:left;cursor:pointer">${ICO.gym}<div style="flex:1"><div>Universal Gym · ${gymSub()}</div><div class="sm mut">Открыть Universal Gym</div></div><span class="go" style="width:40px;height:40px">${ICO.go}</span></button>`,
+    <button class="box item" data-go="gym" style="width:100%;text-align:left;cursor:pointer">${ICO.gym}<div style="flex:1"><div>Universal Gym · ${gymSub()}</div><div class="sm mut">Открыть Universal Gym</div></div><span class="go" style="width:40px;height:40px">${ICO.go}</span></button>`; },
 
   hist: () => `
     <div class="top"><span style="font-size:24px">История</span></div>
@@ -367,14 +383,16 @@ const R = {
 
 const sheet = (html, cls) => { const s=$('sheetIn'); s.className='in'+(cls?' '+cls:''); s.innerHTML = html; $('sheet').classList.toggle('win', cls==='compact'); $('sheet').classList.add('on'); };
 const close = () => { $('sheet').classList.remove('on'); document.querySelectorAll('.flip.flipped').forEach(f => f.classList.remove('flipped')); };
+const render = () => { render0(); if (V.scr==='card') bindLat(); };
 const go = scr => { V.scr = scr; render(); window.scrollTo(0,0); };
-const render = () => { if ((['card','issue4','gym'].concat(TABS)).includes(V.scr) && !S.card) V.scr='issue1'; const t = TABS.includes(V.scr); $('app').classList.toggle('withtabs', t); $('app').innerHTML = R[V.scr]() + (t ? tabbar() : ''); };
+const render0 = () => { if ((['card','issue4','gym'].concat(TABS)).includes(V.scr) && !S.card) V.scr='issue1'; const t = TABS.includes(V.scr); $('app').classList.toggle('withtabs', t); $('app').innerHTML = R[V.scr]() + (t ? tabbar() : ''); };
 const today = () => new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
 const sbp = (sum, then) => sheet(`<div class="lbl">ОПЛАТА ЧЕРЕЗ СБП · ДЕМО</div><div class="big">${rub(sum)}</div><div class="mut" style="font-weight:700">Здесь откроется приложение твоего банка. В демо деньги не списываются.</div><button class="btn" id="ok">Оплачено</button><button class="btn2" data-act="close">Отмена</button>`) || ($('ok').onclick = () => { close(); then(); });
 
 const ACT = {
   kyc: () => { S.kyc = true; save(); go('issue3'); },
   promo: () => { V.promo = ($('promo').value||'').trim().toUpperCase(); V.promoOk = V.promo === CFG.promo; render(); },
+  closeCard: () => { V.open = null; render(); window.scrollTo(0,0); },
   addCard: () => { V.tar = 'prem'; V.promo = ''; V.promoOk = false; go('issue1'); },
   payIssue: () => {
     const off = V.promoOk ? CFG.promoOff : 0, sum = tarSel().p - off, tk = TAR[V.tar] ? V.tar : 'prem';
@@ -382,7 +400,7 @@ const ACT = {
       const n = '4000' + String(Math.floor(1e11 + Math.random()*9e11)).slice(0,12);
       const m = new Date(); 
       const c = { num:n, exp: String(m.getMonth()+1).padStart(2,'0') + '/' + String((m.getFullYear()+3)%100), cvv: String(100+Math.floor(Math.random()*900)), name:'ДЖАМАЛ', tar: tk, bal:0 };
-      S.cards.push(c); S.ci = S.cards.length-1; S.card = c;
+      S.cards.push(c); S.ci = S.cards.length-1; S.card = c; V.open = S.ci;
       S.log.push({ t:'issue', ts:Date.now(), d:today(), rub:sum, earn: sum - tarSel().base, name:'Ты (демо)', ug: V.promoOk });
       save(); go('issue4');
     });
@@ -395,18 +413,7 @@ const ACT = {
       save(); go('card');
     });
   },
-  req: () => {
-    const f = (label, val, copy=true) => `<div class="fld"><div class="sm mut">${label}</div><div class="fv"><span style="${copy?'':'color:var(--mut)'}">${esc(val)}</span>${copy?'':''}${copy?`<button class="cp" data-copy="${esc(val)}" aria-label="Копировать ${label}">${ICO.copy}</button>`:''}</div></div>`;
-    const lat = S.card.latin || '';
-    sheet(`<div style="font-size:20px">Данные карты</div>
-    ${f('Номер карты', S.card.num.replace(/(.{4})/g,'$1 ').trim())}
-    <div class="grid2">${f('Срок', S.card.exp.replace('/',' / '))}${f('CVV', S.card.cvv)}</div>
-    <div style="font-size:17px;margin-top:4px">Биллинговый адрес <span class="sm mut">— для оплаты на сайтах</span></div>
-    <div class="fld"><label class="sm mut" for="lat">Имя латиницей</label><div class="fv"><input id="lat" class="fin" value="${esc(lat)}" placeholder="Ivan Ivanov" autocomplete="off" autocapitalize="words"><button class="cp" data-act="copyLat" aria-label="Копировать имя">${ICO.copy}</button></div></div>
-    <div class="grid2">${f('Страна', 'выдаст Aura', false)}${f('Город', 'выдаст Aura', false)}</div><div class="grid2" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">${f('Адрес', 'выдаст Aura', false)}${f('Индекс', '—', false)}</div>
-    <div class="note">Демо · свайп или нажатие мимо окна — закрыть</div>`, 'compact');
-    const inp = $('lat'); inp.addEventListener('input', () => { S.card.latin = inp.value.replace(/[^A-Za-z \-']/g,''); if (inp.value !== S.card.latin) inp.value = S.card.latin; save(); });
-  },
+  req: () => { sheet(`<div style="font-size:20px">Данные карты</div>${reqHTML()}<div class="note">Демо · свайп или нажатие мимо окна — закрыть</div>`, 'compact'); bindLat(); },
   flip: () => { const f = document.querySelector('.flip'); if (!f) return; f.classList.add('flipped'); setTimeout(ACT.req, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 480); },
   copyLat: () => { const v = (S.card.latin||'').trim(); if (v) { try { navigator.clipboard.writeText(v).catch(()=>{}); } catch(e) {} } },
   chat: () => sheet(`<div class="lbl">ПОДДЕРЖКА · ДЕМО</div><div style="font-weight:700">Здесь откроется чат поддержки в Telegram. Ссылку поставим, когда будет аккаунт поддержки.</div><button class="btn2" data-act="close">Понятно</button>`),
@@ -416,6 +423,7 @@ const ACT = {
 };
 
 document.addEventListener('click', e => {
+  const op = e.target.closest('[data-open]'); if (op) { V.open = +op.dataset.open; S.ci = V.open; S.card = S.cards[S.ci]; save(); render(); window.scrollTo(0,0); return; }
   const pk = e.target.closest('[data-pick]'); if (pk) { S.ci = +pk.dataset.pick; S.card = S.cards[S.ci]; save(); render(); return; }
   const tb = e.target.closest('[data-tar]'); if (tb) { V.tar = tb.dataset.tar; render(); return; }
   const dc = e.target.closest('[data-doc]'); if (dc) { sheet(`<div class="lbl">ДОКУМЕНТ · ДЕМО</div><div class="big" style="font-size:24px">${dc.dataset.doc}</div><div class="mut" style="font-weight:700">Текст документа добавим перед запуском — его готовят вместе с платформой карт и юристом.</div><button class="btn2" data-act="close">Понятно</button>`); return; }
@@ -429,7 +437,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.04-09';
+const UG_VER = '2026.12.04-10';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
@@ -457,7 +465,7 @@ const checkUpdate = () => {
   $('app').addEventListener('touchstart', e => { if (e.touches.length!==1 || $('sheet').classList.contains('on') || e.target.closest('input')) { ok=false; return; } ok=true; sx=lx=e.touches[0].clientX; sy=ly=e.touches[0].clientY; }, { passive:true });
   $('app').addEventListener('touchmove', e => { if (ok && e.touches.length===1) { lx=e.touches[0].clientX; ly=e.touches[0].clientY; } }, { passive:true });
   $('app').addEventListener('touchend', e => { if (!ok) return; ok=false; const dx=lx-sx, dy=ly-sy;
-    if (dx>90 && Math.abs(dx)>Math.abs(dy)*1.5) { const b=document.querySelector('#app button.back'); if (b) go(b.dataset.go); else if (TABS.includes(V.scr)) go(V.scr==='card'?'home':'card'); } }, { passive:true });
+    if (dx>90 && Math.abs(dx)>Math.abs(dy)*1.5) { if (V.scr==='card' && V.open != null) { ACT.closeCard(); return; } const b=document.querySelector('#app button.back'); if (b) go(b.dataset.go); else if (TABS.includes(V.scr)) go(V.scr==='card'?'home':'card'); } }, { passive:true });
 }
 setInterval(checkUpdate, 30000);
 /* Запрет увеличения пальцами (iOS Safari игнорирует user-scalable) */
