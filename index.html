@@ -92,7 +92,7 @@ input.fin:focus-visible{outline:none}
 .wpeek{display:block;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer;aspect-ratio:4.6;overflow:hidden;border-radius:22px 22px 0 0;margin-bottom:-8%;position:relative}
 .cardv .bal{font-size:clamp(26px,8.6vw,36px);font-style:normal;font-weight:800;line-height:1;letter-spacing:-.5px}
 .cardv .l4{font-size:13px;color:var(--mut2);margin-top:4px;font-style:normal;font-weight:700;letter-spacing:1px}
-.wpeek .cardv,.wlast .cardv{box-shadow:0 -8px 20px rgba(0,0,0,.55)}
+.wpeek .cardv,.wlast .cardv,.wopen .cardv{border:1.5px solid var(--acc2);box-shadow:0 -12px 26px rgba(0,0,0,.9)}
 .cardv{backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translateZ(0)}
 .wpeek,.wlast,.wopen{will-change:transform}
 .wlast{display:block;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer;position:relative}
@@ -469,7 +469,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.04-15';
+const UG_VER = '2026.12.04-16';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
