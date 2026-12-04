@@ -161,7 +161,7 @@ const CARDBG = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFB
 document.documentElement.style.setProperty('--cbg', `url(${CARDBG})`);
 document.documentElement.style.setProperty('--gbg', `url(${GYMBG})`);
 const cardV = (num, name) => `<div class="cardv"><div style="display:flex;justify-content:space-between"><img class="ug" src="${LOGO}" alt="UG"><div class="tagc"><span class="chip">${S.card && S.card.tar==='prem' ? 'Премиум' : 'Для всего'}</span><span class="sm">USD</span></div></div><div class="num">${num}</div><div class="ft"><span>${esc(name)}</span><span>VISA</span></div></div>`;
-const TAR = { std:{ n:'UG Карта', p:2990, base:1650, fee:0, tx:0.25, rate:94.2 }, prem:{ n:'UG Премиум', p:9990, base:1650, fee:0, tx:0, rate:89.2 } };
+const TAR = { std:{ n:'UG Карта', p:2990, base:1650, fee:0, tx:0.20, rate:94.2 }, prem:{ n:'UG Премиум', p:9990, base:1650, fee:0, tx:0, rate:89.2 } };
 const tarSel = () => TAR[V.tar] || TAR.std;
 const tarCard = () => TAR[(S.card && S.card.tar) || 'std'];
 const feeTxt = t => t.fee ? `+${Math.round(t.fee*100)}%` : 'без комиссии';
@@ -397,7 +397,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.04-02';
+const UG_VER = '2026.12.04-03';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
