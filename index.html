@@ -88,17 +88,13 @@ input.fin:focus-visible{outline:none}
 .docs button{background:none;border:0;padding:4px 0;color:var(--mut);font-size:12px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .row>span{min-width:0}
 .row span.wr{white-space:normal;padding-right:3px}
-.crow{display:flex;gap:8px;align-items:stretch}
-.crow::-webkit-scrollbar{display:none}
-.citem{flex:1 1 0;min-width:0;container-type:inline-size;padding:0;border:0;background:none;text-align:left;cursor:pointer}
-.crow.multi .cardv{padding:6cqw;border-radius:7cqw}
-.crow.multi .cardv .num{font-size:6.6cqw;letter-spacing:.4cqw}
-.crow.multi .cardv .ft,.crow.multi .cardv .sm{font-size:4.2cqw}
-.crow.multi .cardv .chip{font-size:3.8cqw;padding:1.4cqw 3cqw}
-.crow.multi .cardv .tagc{gap:1.6cqw}
-.crow.multi .citem:not(.act){opacity:.75}
-.crow.multi .citem.act .cardv{border-color:var(--acc2)}
-.cadd{flex:0 0 40px;border-radius:22px;border:1px dashed var(--sec2);background:var(--card);display:grid;place-items:center;cursor:pointer}
+.wstack{display:flex;flex-direction:column}
+.wpeek{display:block;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer;aspect-ratio:4.6;overflow:hidden;border-radius:22px 22px 0 0;margin-bottom:-8%;position:relative}
+.wpeek .cardv,.wfront .cardv{box-shadow:0 -8px 20px rgba(0,0,0,.55)}
+.wfront{position:relative;animation:wup .28s ease}
+@keyframes wup{from{transform:translateY(-14px);opacity:.6}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.wfront{animation:none}}
+.addb{width:40px;height:40px;border-radius:20px;border:0;background:var(--acc);display:grid;place-items:center;cursor:pointer;flex:none}
 .cardv.t-std,.tc-img.t-std{background-image:var(--sbg)}
 .cardv.t-prem,.tc-img.t-prem{background-image:var(--pbg)}
 .tcard{display:block;width:100%;text-align:left;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px;overflow:hidden}
@@ -289,9 +285,9 @@ const R = {
     <div class="bottom"><button class="btn" data-go="topup">Пополнить карту</button></div>`,
 
   card: () => `
-    <div class="top"><span style="font-size:24px" class="mut">UG КАРТА</span></div>
-    <div class="crow${S.cards.length>1?' multi':''}" id="crow">${S.cards.map((c,i) => i===S.ci ? `<div class="citem act">${cardFlip()}</div>` : `<button class="citem" data-pick="${i}" aria-label="Карта •••• ${c.num.slice(-4)}">${cardV(maskOf(c), c.name, c)}</button>`).join('')}<button class="cadd" data-act="addCard" aria-label="Выпустить новую карту"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--acc2)" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
-    <div class="note" style="margin-top:-4px">Нажми на карту — увидишь номер, срок и CVV${S.cards.length>1?' · нажми на другую, чтобы выбрать':''}</div>
+    <div class="top" style="justify-content:space-between"><span style="font-size:24px" class="mut">UG КАРТА</span><button class="addb" data-act="addCard" aria-label="Выпустить новую карту"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <div class="wstack">${S.cards.map((c,i) => i===S.ci ? '' : `<button class="wpeek" data-pick="${i}" aria-label="Карта ${TAR[c.tar||'prem'].n} •••• ${c.num.slice(-4)}">${cardV(maskOf(c), c.name, c)}</button>`).join('')}<div class="wfront">${cardFlip()}</div></div>
+    <div class="note" style="margin-top:-4px">Нажми на карту — увидишь номер, срок и CVV${S.cards.length>1?' · нажми на карту сверху, чтобы открыть её':''}</div>
     <div class="box"><div class="lbl">БАЛАНС · ${tarCard().n.toUpperCase()} •••• ${S.card.num.slice(-4)}</div><div class="big">${usd(S.card.bal||0)}</div></div>
 
     ${S.log.length ? `<div class="box" style="padding:6px 16px"><div class="item" style="justify-content:space-between;padding:8px 0 4px"><span>Последние операции</span><button class="copy" data-go="hist">Все</button></div>${S.log.slice().reverse().slice(0,2).map(opRow).join('')}</div>` : ''}
@@ -372,7 +368,7 @@ const R = {
 const sheet = (html, cls) => { const s=$('sheetIn'); s.className='in'+(cls?' '+cls:''); s.innerHTML = html; $('sheet').classList.toggle('win', cls==='compact'); $('sheet').classList.add('on'); };
 const close = () => { $('sheet').classList.remove('on'); document.querySelectorAll('.flip.flipped').forEach(f => f.classList.remove('flipped')); };
 const go = scr => { V.scr = scr; render(); window.scrollTo(0,0); };
-const render = () => { if ((['card','issue4','gym'].concat(TABS)).includes(V.scr) && !S.card) V.scr='issue1'; const t = TABS.includes(V.scr); $('app').classList.toggle('withtabs', t); $('app').innerHTML = R[V.scr]() + (t ? tabbar() : ''); const cr = $('crow'); if (cr && cr.children[S.ci]) cr.scrollLeft = cr.children[S.ci].offsetLeft - cr.offsetLeft - 16; };
+const render = () => { if ((['card','issue4','gym'].concat(TABS)).includes(V.scr) && !S.card) V.scr='issue1'; const t = TABS.includes(V.scr); $('app').classList.toggle('withtabs', t); $('app').innerHTML = R[V.scr]() + (t ? tabbar() : ''); };
 const today = () => new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
 const sbp = (sum, then) => sheet(`<div class="lbl">ОПЛАТА ЧЕРЕЗ СБП · ДЕМО</div><div class="big">${rub(sum)}</div><div class="mut" style="font-weight:700">Здесь откроется приложение твоего банка. В демо деньги не списываются.</div><button class="btn" id="ok">Оплачено</button><button class="btn2" data-act="close">Отмена</button>`) || ($('ok').onclick = () => { close(); then(); });
 
@@ -433,7 +429,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.04-08';
+const UG_VER = '2026.12.04-09';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
@@ -458,7 +454,7 @@ const checkUpdate = () => {
 /* Свайп вправо по экрану = назад (с главной карты — на общий экран с двумя разделами) */
 {
   let sx=0, sy=0, lx=0, ly=0, ok=false;
-  $('app').addEventListener('touchstart', e => { if (e.touches.length!==1 || $('sheet').classList.contains('on') || e.target.closest('input') || e.target.closest('.crow')) { ok=false; return; } ok=true; sx=lx=e.touches[0].clientX; sy=ly=e.touches[0].clientY; }, { passive:true });
+  $('app').addEventListener('touchstart', e => { if (e.touches.length!==1 || $('sheet').classList.contains('on') || e.target.closest('input')) { ok=false; return; } ok=true; sx=lx=e.touches[0].clientX; sy=ly=e.touches[0].clientY; }, { passive:true });
   $('app').addEventListener('touchmove', e => { if (ok && e.touches.length===1) { lx=e.touches[0].clientX; ly=e.touches[0].clientY; } }, { passive:true });
   $('app').addEventListener('touchend', e => { if (!ok) return; ok=false; const dx=lx-sx, dy=ly-sy;
     if (dx>90 && Math.abs(dx)>Math.abs(dy)*1.5) { const b=document.querySelector('#app button.back'); if (b) go(b.dataset.go); else if (TABS.includes(V.scr)) go(V.scr==='card'?'home':'card'); } }, { passive:true });
