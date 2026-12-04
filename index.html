@@ -90,6 +90,8 @@ input.fin:focus-visible{outline:none}
 .row span.wr{white-space:normal;padding-right:3px}
 .wstack{display:flex;flex-direction:column}
 .wpeek{display:block;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer;aspect-ratio:4.6;overflow:hidden;border-radius:22px 22px 0 0;margin-bottom:-8%;position:relative}
+.cardv .bal{font-size:clamp(26px,8.6vw,36px);font-style:normal;font-weight:800;line-height:1;letter-spacing:-.5px}
+.cardv .l4{font-size:13px;color:var(--mut2);margin-top:4px;font-style:normal;font-weight:700;letter-spacing:1px}
 .wpeek .cardv,.wlast .cardv{box-shadow:0 -8px 20px rgba(0,0,0,.55)}
 .cardv{backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translateZ(0)}
 .wpeek,.wlast,.wopen{will-change:transform}
@@ -196,7 +198,7 @@ document.documentElement.style.setProperty('--cbg', `url(${CARDBG})`);
 document.documentElement.style.setProperty('--pbg', `url(${PREMBG})`);
 document.documentElement.style.setProperty('--sbg', `url(${typeof SUBBG!=='undefined'?SUBBG:CARDBG})`);
 document.documentElement.style.setProperty('--gbg', `url(${GYMBG})`);
-const cardV = (num, name, c = S.card) => `<div class="cardv ${c ? (c.tar==='std' ? 't-std' : 't-prem') : ''}"><div style="display:flex;justify-content:space-between"><img class="ug" src="${LOGO}" alt="UG" draggable="false"><div class="tagc"><span class="chip">${c && c.tar==='std' ? 'Для подписок' : c && c.tar==='prem' ? 'Премиум · для всего' : 'Для всего'}</span><span class="sm">USD</span></div></div><div class="num">${num}</div><div class="ft"><span>${esc(name)}</span><span>VISA</span></div></div>`;
+const cardV = (num, name, c = S.card) => `<div class="cardv ${c ? (c.tar==='std' ? 't-std' : 't-prem') : ''}"><div style="display:flex;justify-content:space-between"><img class="ug" src="${LOGO}" alt="UG" draggable="false"><div class="tagc"><span class="chip">${c && c.tar==='std' ? 'Для подписок' : c && c.tar==='prem' ? 'Премиум · для всего' : 'Для всего'}</span><span class="sm">USD</span></div></div>${c && c.num ? `<div class="cbal"><div class="bal">${usd(c.bal||0)}</div><div class="l4">•••• ${c.num.slice(-4)}</div></div>` : `<div class="num">${num}</div>`}<div class="ft"><span>${esc(name)}</span><span>VISA</span></div></div>`;
 const TAR = { std:{ n:'UG Подписки', d:'Для оплаты подписок и сервисов: музыка, кино, ИИ, игры', p:2990, base:1650, fee:0, tx:0.20, rate:94.2 }, prem:{ n:'UG Премиум', d:'Для всего: подписки, покупки, поездки. Лучший курс, без комиссий', p:9990, base:1650, fee:0, tx:0, rate:89.2 } };
 const tarSel = () => TAR[V.tar] || TAR.prem;
 const tarCard = () => TAR[(S.card && S.card.tar) || 'prem'];
@@ -308,7 +310,6 @@ const R = {
     <div class="note">Нажми на карту — откроются данные, баланс и операции</div>`; }
     return `<div class="top" style="justify-content:space-between"><span style="font-size:20px">${tarCard().n}</span><button class="xb" data-act="closeCard" aria-label="Закрыть карту">✕</button></div>
     <div class="wopen">${cardV(masked(), S.card.name)}</div>
-    <div class="box"><div class="lbl">БАЛАНС</div><div class="big">${usd(S.card.bal||0)}</div></div>
     <div class="box"><div style="font-size:20px;margin-bottom:4px">Данные карты</div>${reqHTML()}</div>
     ${S.log.length ? `<div class="box" style="padding:6px 16px"><div class="item" style="justify-content:space-between;padding:8px 0 4px"><span>Последние операции</span><button class="copy" data-go="hist">Все</button></div>${S.log.slice().reverse().slice(0,2).map(opRow).join('')}</div>` : ''}
     <button class="box item" data-go="gym" style="width:100%;text-align:left;cursor:pointer">${ICO.gym}<div style="flex:1"><div>Universal Gym · ${gymSub()}</div><div class="sm mut">Открыть Universal Gym</div></div><span class="go" style="width:40px;height:40px">${ICO.go}</span></button>`; },
@@ -468,7 +469,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.04-14';
+const UG_VER = '2026.12.04-15';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
