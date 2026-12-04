@@ -92,11 +92,11 @@ input.fin:focus-visible{outline:none}
 .wpeek{display:block;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer;aspect-ratio:4.6;overflow:hidden;border-radius:22px 22px 0 0;margin-bottom:-8%;position:relative}
 .wpeek .cardv,.wfront .cardv{box-shadow:0 -8px 20px rgba(0,0,0,.55)}
 .wlast{display:block;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer;position:relative}
-.wopen{animation:wup .3s ease}
+.wopen{position:relative;z-index:2}
 .xb{width:40px;height:40px;border-radius:20px;border:0;background:var(--sec);color:#fff;font-size:18px;cursor:pointer}
 .cardv,.cardv *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.cardv img{pointer-events:none}
 @keyframes wup{from{transform:translateY(24px) scale(.96);opacity:.5}to{transform:none;opacity:1}}
-@media (prefers-reduced-motion:reduce){.wopen{animation:none}}
+
 .addb{width:40px;height:40px;border-radius:20px;border:0;background:var(--acc);display:grid;place-items:center;cursor:pointer;flex:none}
 .cardv.t-std,.tc-img.t-std{background-image:var(--sbg)}
 .cardv.t-prem,.tc-img.t-prem{background-image:var(--pbg)}
@@ -383,6 +383,33 @@ const R = {
 
 const sheet = (html, cls) => { const s=$('sheetIn'); s.className='in'+(cls?' '+cls:''); s.innerHTML = html; $('sheet').classList.toggle('win', cls==='compact'); $('sheet').classList.add('on'); };
 const close = () => { $('sheet').classList.remove('on'); document.querySelectorAll('.flip.flipped').forEach(f => f.classList.remove('flipped')); };
+const RM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const docRect = el => { const r = el.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, w: r.width }; };
+const EASE = 'cubic-bezier(.2,.85,.25,1)';
+const openCard = (i, btn) => {
+  const from = btn && btn.querySelector('.cardv') ? docRect(btn.querySelector('.cardv')) : null;
+  const others = [...document.querySelectorAll('.wstack > button')].filter(b => b !== btn);
+  const go2 = () => {
+    V.open = i; S.ci = i; S.card = S.cards[i]; save(); render(); window.scrollTo(0,0);
+    const card = document.querySelector('.wopen'); if (!card || !from || RM()) return;
+    const to = docRect(card), k = from.w / to.w;
+    card.animate([{ transform:`translate(${from.x-to.x}px,${from.y-to.y}px) scale(${k})`, transformOrigin:'top left' }, { transform:'none', transformOrigin:'top left' }], { duration:420, easing:EASE });
+    [...card.parentElement.children].filter(el => el !== card && el.closest('#app') && !el.classList.contains('top') && !el.closest('.dock') && !el.closest('.tabs2')).forEach((el,n) =>
+      el.animate([{ opacity:0, transform:'translateY(60px)' }, { opacity:1, transform:'none' }], { duration:380, delay:180 + n*50, easing:EASE, fill:'backwards' }));
+  };
+  if (RM() || !others.length) return go2();
+  others.forEach(b => b.animate([{ transform:'none', opacity:1 }, { transform:'translateY(70vh)', opacity:0 }], { duration:260, easing:'ease-in', fill:'forwards' }));
+  setTimeout(go2, 200);
+};
+const closeCard = () => {
+  const card = document.querySelector('.wopen .cardv'); const from = card ? docRect(card) : null; const i = V.open;
+  V.open = null; render(); window.scrollTo(0,0);
+  if (!from || RM()) return;
+  const btns = [...document.querySelectorAll('.wstack > button')], tb = btns.find(b => +b.dataset.open === i);
+  if (tb) { const to = docRect(tb.querySelector('.cardv')), k = from.w / to.w;
+    tb.animate([{ transform:`translate(${from.x-to.x}px,${from.y-to.y}px) scale(${k})`, transformOrigin:'top left', zIndex:5 }, { transform:'none', transformOrigin:'top left', zIndex:5 }], { duration:400, easing:EASE }); }
+  btns.filter(b => b !== tb).forEach((b,n) => b.animate([{ transform:'translateY(70vh)', opacity:0 }, { transform:'none', opacity:1 }], { duration:420, delay:80 + n*40, easing:EASE, fill:'backwards' }));
+};
 const render = () => { render0(); if (V.scr==='card') bindLat(); };
 const go = scr => { V.scr = scr; render(); window.scrollTo(0,0); };
 const render0 = () => { if ((['card','issue4','gym'].concat(TABS)).includes(V.scr) && !S.card) V.scr='issue1'; const t = TABS.includes(V.scr); $('app').classList.toggle('withtabs', t); $('app').innerHTML = R[V.scr]() + (t ? tabbar() : ''); };
@@ -392,7 +419,7 @@ const sbp = (sum, then) => sheet(`<div class="lbl">ОПЛАТА ЧЕРЕЗ СБ�
 const ACT = {
   kyc: () => { S.kyc = true; save(); go('issue3'); },
   promo: () => { V.promo = ($('promo').value||'').trim().toUpperCase(); V.promoOk = V.promo === CFG.promo; render(); },
-  closeCard: () => { V.open = null; render(); window.scrollTo(0,0); },
+  closeCard: () => closeCard(),
   addCard: () => { V.tar = 'prem'; V.promo = ''; V.promoOk = false; go('issue1'); },
   payIssue: () => {
     const off = V.promoOk ? CFG.promoOff : 0, sum = tarSel().p - off, tk = TAR[V.tar] ? V.tar : 'prem';
@@ -423,7 +450,7 @@ const ACT = {
 };
 
 document.addEventListener('click', e => {
-  const op = e.target.closest('[data-open]'); if (op) { V.open = +op.dataset.open; S.ci = V.open; S.card = S.cards[S.ci]; save(); render(); window.scrollTo(0,0); return; }
+  const op = e.target.closest('[data-open]'); if (op) { openCard(+op.dataset.open, op); return; }
   const pk = e.target.closest('[data-pick]'); if (pk) { S.ci = +pk.dataset.pick; S.card = S.cards[S.ci]; save(); render(); return; }
   const tb = e.target.closest('[data-tar]'); if (tb) { V.tar = tb.dataset.tar; render(); return; }
   const dc = e.target.closest('[data-doc]'); if (dc) { sheet(`<div class="lbl">ДОКУМЕНТ · ДЕМО</div><div class="big" style="font-size:24px">${dc.dataset.doc}</div><div class="mut" style="font-weight:700">Текст документа добавим перед запуском — его готовят вместе с платформой карт и юристом.</div><button class="btn2" data-act="close">Понятно</button>`); return; }
@@ -437,7 +464,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.04-10';
+const UG_VER = '2026.12.04-11';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
