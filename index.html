@@ -88,11 +88,14 @@ input.fin:focus-visible{outline:none}
 .docs button{background:none;border:0;padding:4px 0;color:var(--mut);font-size:12px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .row>span{min-width:0}
 .row span.wr{white-space:normal;padding-right:3px}
-.wstack{display:flex;flex-direction:column}
+.wrow{display:flex;gap:8px;align-items:stretch}
+.wstack{display:flex;flex-direction:column;flex:1;min-width:0}
+.cadd{flex:0 0 clamp(34px,10vw,44px);border-radius:22px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer}
 .wpeek{z-index:1;display:block;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer;aspect-ratio:4.6;overflow:hidden;border-radius:22px 22px 0 0;margin-bottom:-8%;position:relative}
-.cardv .bal{font-size:clamp(26px,8.6vw,36px);font-style:normal;font-weight:800;line-height:1;letter-spacing:-.5px}
+.cardv .bal{font-size:clamp(20px,7.4vw,36px);font-style:normal;font-weight:800;line-height:1;letter-spacing:-.5px}
 .cardv .l4{font-size:13px;color:var(--mut2);margin-top:4px;font-style:normal;font-weight:700;letter-spacing:1px}
 .wpeek .cardv,.wlast .cardv,.wopen .cardv{border-color:rgba(255,255,255,.22);box-shadow:0 -14px 28px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.35)}
+@media (max-width:360px){.wrow .cardv{padding:13px}.wrow .cardv .ug{width:36%}.wrow .cardv .bal{font-size:22px}.wrow .cardv .l4{font-size:11px;margin-top:2px}.wrow .cardv .ft,.wrow .cardv .sm{font-size:11px}.wrow .cardv .chip{font-size:10px;padding:3px 7px}}
 .cardv{backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translateZ(0)}
 .wpeek,.wlast,.wopen{will-change:transform}
 .wlast{display:block;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer;position:relative;z-index:2}
@@ -304,9 +307,9 @@ const R = {
     <div class="bottom"><button class="btn" data-go="topup">Пополнить карту</button></div>`,
 
   card: () => {
-    const hdr = `<div class="top" style="justify-content:space-between"><span style="font-size:24px" class="mut">UG КАРТА</span><button class="addb" data-act="addCard" aria-label="Выпустить новую карту"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>`;
+    const hdr = `<div class="top"><span style="font-size:24px" class="mut">UG КАРТА</span></div>`;
     if (V.open == null || !S.cards[V.open]) { const n = S.cards.length; return `${hdr}
-    <div class="wstack">${S.cards.map((c,i) => `<button class="${i<n-1?'wpeek':'wlast'}" data-open="${i}" aria-label="Открыть ${TAR[c.tar||'prem'].n} •••• ${c.num.slice(-4)}">${cardV(maskOf(c), c.name, c)}</button>`).join('')}</div>
+    <div class="wrow"><div class="wstack">${S.cards.map((c,i) => `<button class="${i<n-1?'wpeek':'wlast'}" data-open="${i}" aria-label="Открыть ${TAR[c.tar||'prem'].n} •••• ${c.num.slice(-4)}">${cardV(maskOf(c), c.name, c)}</button>`).join('')}</div><button class="cadd" data-act="addCard" aria-label="Выпустить новую карту"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--acc2)" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
     <div class="note">Нажми на карту — откроются данные, баланс и операции</div>`; }
     return `<div class="top" style="justify-content:space-between"><span style="font-size:20px">${tarCard().n}</span><button class="xb" data-act="closeCard" aria-label="Закрыть карту">✕</button></div>
     <div class="wopen">${cardV(masked(), S.card.name)}</div>
@@ -469,7 +472,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.04-19';
+const UG_VER = '2026.12.05-02';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
