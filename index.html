@@ -163,6 +163,17 @@ details summary::-webkit-details-marker{display:none}
 .tcard[class*=k-] .tc-n{color:var(--k)}
 .tcard[class*=k-] .tc-bot b{color:var(--k)}
 .tcard[class*=k-] .tc-d{color:#b5b6c0}
+.td-hero{text-align:center;padding:6px 0 4px}
+.td-hero .tc-img{position:relative;width:78%;margin:6px auto 14px;aspect-ratio:1.586;border-radius:18px;padding:14px;text-align:left;border:1px solid color-mix(in srgb,var(--k) 55%,transparent);box-shadow:0 14px 30px rgba(0,0,0,.75),0 0 34px -6px var(--k)}
+.td-hero .tc-img img{width:22%}.td-hero .nfc{position:absolute;right:14px;left:auto;top:14px;width:12%}
+.td-hero.k-prem,.td-rate.k-prem{--k:#e8b85a}.td-hero.k-std,.td-rate.k-std{--k:#6ea8ff}.td-hero.k-plast{--k:#c9cad3}
+.td-n{font-size:26px;color:var(--k)}.td-s{font-size:14px;color:#b5b6c0;margin-top:4px;padding:0 10px}
+.td-rate{display:flex;justify-content:space-between;align-items:center;padding:14px 16px}.td-rate b{color:var(--k)}
+.td-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.td-f{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:4px;min-height:118px}
+.td-f i{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.06);display:grid;place-items:center;margin-bottom:6px;font-style:normal}
+.td-f div{font-size:15px;line-height:1.15}.td-f span{font-size:12px;color:var(--mut);line-height:1.25}
+.td-bot{position:sticky;bottom:10px;z-index:5}
 .tc-img.t-plast{background:#050506 var(--vbg) right center/cover}
 .tcard[class*=k-]{position:relative;overflow:visible;padding:12px 14px;margin-top:26px}
 .tcard[class*=k-] .tc-txt{flex:0 0 52%;max-width:52%}
@@ -171,7 +182,7 @@ details summary::-webkit-details-marker{display:none}
 .tcard[class*=k-] .tc-bot{margin-top:10px;padding:9px 12px}
 .tcard[class*=k-] .tc-img{position:absolute;right:12px;top:-22px;width:calc(48% - 12px);padding:9px;border:1px solid color-mix(in srgb,var(--k) 55%,transparent);box-shadow:0 10px 24px rgba(0,0,0,.75),0 0 26px -4px var(--k)}
 .tcard[class*=k-] .tc-img img{width:22%}
-.tc-img .nfc{position:absolute;left:9px;top:42%;width:13%;height:auto}
+.tc-img .nfc{position:absolute;right:9px;top:9px;width:13%;height:auto}
 .pl-tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:var(--acc2);margin-bottom:6px}
 .pl-b{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.pl-b:last-child{border:0}
 .pl-b i{flex:0 0 38px;height:38px;border-radius:12px;background:rgba(255,255,255,.06);display:grid;place-items:center;font-style:normal;font-size:18px}
@@ -253,6 +264,8 @@ const masked = () => maskOf(S.card);
 
 const PAYQ = () => `<details class="row" style="display:block"><summary style="cursor:pointer;list-style:none">Как привязать к Apple Pay и Google Pay?</summary><div class="sm mut" style="padding-top:8px;font-weight:700">Пошаговые инструкции для Apple Pay, Google Pay и оплаты в App Store:</div><div class="pl-pay"><button data-act="pay_apple">Apple Pay</button><button data-act="pay_google">Google Pay</button><button data-act="pay_store">App Store</button></div></details>`;
 const FORBQ = () => `<details class="row" style="display:block;border:0"><summary style="cursor:pointer;list-style:none">Запрещённые операции</summary><ul class="pl-x sm mut" style="font-weight:700">${['Брокеры, форекс и инвестиции','Покупка криптовалюты','Азартные игры','Взрослый контент 18+','Покупка подарочных карт','Оплата российских сервисов и магазинов РФ'].map(x=>`<li>${x}</li>`).join('')}</ul></details>`;
+const FICO = {"sbp": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"var(--acc2)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 7h16v10H4z\"/><path d=\"M8 12h8M13 9l3 3-3 3\"/></svg>", "pay": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"var(--acc2)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"6\" y=\"2.5\" width=\"12\" height=\"19\" rx=\"2.5\"/><path d=\"M11 18.5h2\"/></svg>", "nfc": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"var(--acc2)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8.5 9a4.5 4.5 0 0 1 0 6\"/><path d=\"M11.5 6.5a8 8 0 0 1 0 11\"/><path d=\"M14.5 4a11.5 11.5 0 0 1 0 16\"/></svg>", "trip": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"var(--acc2)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2.5 15.5l19-6.5-2-3-7 2.5-5-3.5-2 .7 3 4.5-4 1.4-2-1.4-1.5.6z\"/><path d=\"M3 20h18\"/></svg>", "bag": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"var(--acc2)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 8h14l-1 12H6z\"/><path d=\"M9 8V6.5a3 3 0 0 1 6 0V8\"/></svg>", "sub": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"var(--acc2)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M10 8.5l5 3.5-5 3.5z\"/></svg>", "ai": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"var(--acc2)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z\"/><path d=\"M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z\"/></svg>", "app": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"var(--acc2)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"3.5\" width=\"7\" height=\"7\" rx=\"2\"/><rect x=\"13.5\" y=\"3.5\" width=\"7\" height=\"7\" rx=\"2\"/><rect x=\"3.5\" y=\"13.5\" width=\"7\" height=\"7\" rx=\"2\"/><rect x=\"13.5\" y=\"13.5\" width=\"7\" height=\"7\" rx=\"2\"/></svg>", "gym": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"var(--acc2)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11\"/></svg>", "cal": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"var(--acc2)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15\" rx=\"2.5\"/><path d=\"M3.5 10h17M8 3v4M16 3v4\"/></svg>", "trk": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"var(--acc2)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2.5 6.5h11v9h-11zM13.5 9.5h4l3 3v3h-7z\"/><circle cx=\"7\" cy=\"17.5\" r=\"1.8\"/><circle cx=\"17\" cy=\"17.5\" r=\"1.8\"/></svg>"};
+const FEAT = {"prem": [["sbp", "Пополнение через СБП", "Рублями из любого банка"], ["pay", "Apple Pay и Google Pay", "Оплата телефоном"], ["trip", "Отели и билеты", "Бронирования и авиакомпании"], ["bag", "Покупки за рубежом", "Маркетплейсы и магазины"], ["sub", "Подписки", "Музыка, кино, сервисы"], ["gym", "Universal Gym", "Абонемент в подарок"]], "std": [["sbp", "Пополнение через СБП", "Рублями из любого банка"], ["sub", "Подписки", "Музыка, кино, игры"], ["ai", "Нейросети", "ИИ-сервисы и генерация"], ["app", "App Store и Google Play", "Приложения и игры"], ["pay", "Apple Pay и Google Pay", "Оплата телефоном"], ["gym", "Universal Gym", "Абонемент в подарок"]], "plast": [["sbp", "Пополнение через СБП", "Рублями из любого банка"], ["nfc", "Платить без телефона", "Приложи карту к терминалу"], ["trip", "Отели и билеты", "Бронирования и авиакомпании"], ["bag", "Покупки за рубежом", "Маркетплейсы и магазины"], ["cal", "Срок до 01/2031", "Дольше виртуальной"], ["trk", "Доставка", "Сообщим при запуске"]]};
 const PLASTINFO = () => `
     <div class="pl-tag" style="margin-top:6px">★ Персональное предложение · скоро</div>
     <div class="box" style="padding:2px 16px">
@@ -304,7 +317,7 @@ const R = {
     <div class="note">* в том числе отклонённые и предварительные списания.<br>Демо-цифры. Финальные тарифы — после договора с платформой карт.</div>`,
 
   issue1: () => `
-    ${top(S.card?'card':'home')}${steps(1)}
+    ${top(S.card?'card':'home')}
     <h1>Выберите карту</h1>
     ${['prem','std'].map(k => { const t = TAR[k], on = (V.tar||'prem') === k; return `<button class="tcard k-${k}${on?' on':''}" data-tar="${k}">
       <div class="tc-top"><div class="tc-txt"><div class="tc-chips"><span>Apple Pay</span><span>Google Pay</span></div><div class="tc-n">${t.n}</div><div class="tc-d">${k==='prem'?'Для всего: подписки, покупки, поездки':'Музыка, кино, ИИ, игры'}</div></div>
@@ -314,12 +327,27 @@ const R = {
       <div class="tc-top"><div class="tc-txt"><div class="tc-chips"><span>Visa</span><span>Пластик</span><span>Скоро</span></div><div class="tc-n">VIP</div><div class="tc-d">Платить без телефона</div></div>
       <div class="tc-img t-plast"><img src="${LOGO}" alt=""><svg class="nfc" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-label="Бесконтактная оплата"><path d="M8.5 9a4.5 4.5 0 0 1 0 6"/><path d="M11.5 6.5a8 8 0 0 1 0 11"/><path d="M14.5 4a11.5 11.5 0 0 1 0 16"/><path d="M5.5 11.2a1.5 1.5 0 0 1 0 1.6"/></svg></div></div>
       <div class="tc-bot"><div><b>Скоро</b><span>Выпуск</span></div><div><b>01/2031</b><span>Срок</span></div><div><b>Позже</b><span>Доставка</span></div></div></button>
-    ${V.tar==='plast' ? PLASTINFO() : ''}
-    <div class="box" style="padding:4px 16px"><div class="row" style="border:0"><span class="mut">Подарок</span><span class="wr">Абонемент Universal Gym</span></div></div>
-    <div class="bottom"><div class="note">Демо-цены. Настоящие — после договора с Aura</div>${V.tar==='plast' ? '<button class="btn" data-act="plastSoon">Узнать больше</button>' : `<button class="btn" data-go="${S.kyc?'issue3':'issue2'}">Выпустить карту</button>`}</div>`,
+    <div class="note" style="margin-top:14px">Нажми на карту — откроются условия и возможности.<br>Демо-цены. Настоящие — после договора с Aura</div>`,
+
+  tdet: () => {
+    const k = V.tar || 'prem', P = k === 'plast', t = P ? null : TAR[k];
+    const name = P ? 'VIP' : t.n, sub = P ? 'Пластиковая карта — платить в магазинах без телефона' : k==='prem' ? 'Для всего: подписки, покупки, поездки' : 'Для оплаты подписок и сервисов в долларах';
+    const cond = P ? [['Выпуск карты','Скоро'],['Срок действия','до 01/2031'],['Доставка','Сообщим при запуске']]
+                   : [['Выпуск карты', rub(t.p)],['Курс', `$1 = ${t.rate.toFixed(2)} ₽`],['Комиссия за пополнение', feeTxt(t)],['Комиссия за операцию', txTxt(t)]];
+    return `
+    ${top('issue1')}
+    <div class="td-hero k-${k}"><div class="tc-img ${k==='std'?'t-std':k==='plast'?'t-plast':'t-prem'}"><img src="${LOGO}" alt="">${P?'<svg class="nfc" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8.5 9a4.5 4.5 0 0 1 0 6"/><path d="M11.5 6.5a8 8 0 0 1 0 11"/><path d="M14.5 4a11.5 11.5 0 0 1 0 16"/><path d="M5.5 11.2a1.5 1.5 0 0 1 0 1.6"/></svg>':''}</div>
+      <div class="td-n">${name}</div><div class="td-s">${sub}</div></div>
+    ${P ? '<div class="pl-tag">★ Персональное предложение · скоро</div>' : `<div class="box td-rate k-${k}"><span class="mut">Актуальный курс</span><b>$1 = ${t.rate.toFixed(2)} ₽</b></div>`}
+    <div class="td-grid">${FEAT[k].map(([i,a,b])=>`<div class="td-f"><i>${FICO[i]}</i><div>${a}</div><span>${b}</span></div>`).join('')}</div>
+    <div class="box" style="padding:4px 16px"><details class="row" style="display:block" open><summary style="cursor:pointer;list-style:none;font-size:18px">Условия</summary>${cond.map(([a,b])=>`<div class="item" style="justify-content:space-between;padding:7px 0"><span class="mut">${a}</span><span>${b}</span></div>`).join('')}</details>
+      ${P ? [['Когда я получу карту?','Пластиковая карта скоро появится. Сроки и стоимость доставки сообщим в приложении при запуске.'],['Как активировать пластиковую карту?','Когда карта придёт, активируй её в приложении UG Карта. После этого её можно пополнять по СБП и сразу пользоваться.']].map(([q,a])=>`<details class="row" style="display:block"><summary style="cursor:pointer;list-style:none">${q}</summary><div class="sm mut" style="padding-top:8px;font-weight:700">${a}</div></details>`).join('') : ''}
+      ${PAYQ()}${FORBQ()}
+    </div>
+    <div class="bottom td-bot">${P ? '<button class="btn" data-act="plastSoon">Узнать больше</button>' : `<button class="btn" data-go="${S.kyc?'issue3':'issue2'}">Выпустить за ${rub(t.p)}</button>`}</div>`; },
 
   issue2: () => `
-    ${top('issue1','<span class="mut">Шаг 2 из 4</span>')}${steps(2)}
+    ${top('tdet')}
     <h1>Проверка паспорта</h1>
     <div class="mut" style="font-weight:700">Один раз. Нужна по закону, чтобы пополнять карту рублями.</div>
     ${[['Фото паспорта','Разворот с фотографией'],['Селфи','Лицо в кадре, без очков'],['Проверка','Обычно несколько минут']].map((x,i)=>`<div class="box item"><div class="ic">${i+1}</div><div><div>${x[0]}</div><div class="sm mut">${x[1]}</div></div></div>`).join('')}
@@ -328,7 +356,7 @@ const R = {
   issue3: () => {
     const off = V.promoOk ? CFG.promoOff : 0;
     return `
-    ${top('issue1','<span class="mut">Шаг 3 из 4</span>')}${steps(3)}
+    ${top('tdet')}
     <h1>Оплата выпуска</h1>
     <div class="box" style="padding:4px 16px">
       <div class="row"><span class="mut">${tarSel().n}</span><span>${rub(tarSel().p)}</span></div>
@@ -343,7 +371,7 @@ const R = {
   },
 
   issue4: () => `
-    ${top('card','<span class="mut">Шаг 4 из 4</span>')}${steps(4)}
+    ${top('card')}
     <h1>Карта готова!</h1>
     ${cardFlip()}
     <div class="note" style="margin-top:-4px">Нажми на карту — увидишь номер, срок и CVV</div>
@@ -508,7 +536,7 @@ const ACT = {
 document.addEventListener('click', e => {
   const op = e.target.closest('[data-open]'); if (op && window.__noTap && Date.now()-window.__noTap<400) return; if (op) { openCard(+op.dataset.open, op); return; }
   const pk = e.target.closest('[data-pick]'); if (pk) { S.ci = +pk.dataset.pick; S.card = S.cards[S.ci]; save(); render(); return; }
-  const tb = e.target.closest('[data-tar]'); if (tb) { V.tar = tb.dataset.tar; render(); return; }
+  const tb = e.target.closest('[data-tar]'); if (tb) { V.tar = tb.dataset.tar; if (V.scr==='issue1') { go('tdet'); return; } render(); return; }
   const dc = e.target.closest('[data-doc]'); if (dc) { sheet(`<div class="lbl">ДОКУМЕНТ · ДЕМО</div><div class="big" style="font-size:24px">${dc.dataset.doc}</div><div class="mut" style="font-weight:700">Текст документа добавим перед запуском — его готовят вместе с платформой карт и юристом.</div><button class="btn2" data-act="close">Понятно</button>`); return; }
   const t = e.target.closest('[data-go],[data-act],[data-amt],[data-per],[data-copy]'); if (!t) return;
   if (t.dataset.go) go(t.dataset.go);
@@ -520,7 +548,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.07-06';
+const UG_VER = '2026.12.07-07';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
