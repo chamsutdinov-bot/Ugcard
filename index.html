@@ -98,7 +98,8 @@ input.fin:focus-visible{outline:none}
 @media (max-width:360px){.wrow .cardv{padding:13px}.wrow .cardv .ug{width:36%}.wrow .cardv .bal{font-size:22px}.wrow .cardv .l4{font-size:11px;margin-top:2px}.wrow .cardv .ft,.wrow .cardv .sm{font-size:11px}.wrow .cardv .chip{font-size:10px;padding:3px 7px}}
 .cardv{backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translateZ(0)}
 .wpeek,.wlast,.wopen{will-change:transform}
-.wlast{display:block;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer;position:relative;z-index:2;touch-action:none}
+.wlast{display:block;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer;position:relative;z-index:2}
+.wstack{touch-action:none}
 .wopen{position:relative;z-index:2;touch-action:none}
 .xb{width:40px;height:40px;border-radius:20px;border:0;background:var(--sec);color:#fff;font-size:18px;cursor:pointer}
 .cardv,.cardv *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.cardv img{pointer-events:none}
@@ -310,7 +311,7 @@ const R = {
     const hdr = `<div class="top"><span style="font-size:24px" class="mut">UG КАРТА</span></div>`;
     if (V.open == null || !S.cards[V.open]) { const n = S.cards.length; return `${hdr}
     <div class="wrow"><div class="wstack">${S.cards.map((c,i) => `<button class="${i<n-1?'wpeek':'wlast'}" data-open="${i}" aria-label="Открыть ${TAR[c.tar||'prem'].n} •••• ${c.num.slice(-4)}">${cardV(maskOf(c), c.name, c)}</button>`).join('')}</div><button class="cadd" data-act="addCard" aria-label="Выпустить новую карту"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--acc2)" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
-    <div class="note">Нажми на карту — откроются данные, баланс и операции${S.cards.length>1?'. Потяни вниз — выйдет следующая':''}</div>`; }
+    <div class="note">Нажми на карту — откроются данные, баланс и операции${S.cards.length>1?'. Потяни вниз — задняя карта выйдет вперёд':''}</div>`; }
     return `<div class="top" style="justify-content:space-between"><span style="font-size:20px">${tarCard().n}</span><button class="xb" data-act="closeCard" aria-label="Закрыть карту">✕</button></div>
     <div class="wopen">${cardV(masked(), S.card.name)}</div>
     <div class="box"><div style="font-size:20px;margin-bottom:4px">Данные карты</div>${reqHTML()}</div>
@@ -472,7 +473,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.06-03';
+const UG_VER = '2026.12.06-04';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
@@ -506,20 +507,24 @@ setInterval(checkUpdate, 30000);
 /* Запрет увеличения пальцами (iOS Safari игнорирует user-scalable) */
 ['gesturestart','gesturechange','gestureend'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive:false }));
 document.addEventListener('touchmove', e => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive:false });
-/* Перетасовка: тянешь переднюю карту в стопке вниз — она уходит назад, вперёд выходит следующая */
-(() => { let el=null, sy=0, sx=0, dy=0, drag=false;
-  document.addEventListener('touchstart', e => { const c = e.target.closest('.wlast'); if (!c || e.touches.length!==1 || V.scr!=='card' || V.open!=null || S.cards.length<2) { el=null; return; }
-    el=c; sy=e.touches[0].clientY; sx=e.touches[0].clientX; dy=0; drag=false; }, { passive:true });
-  document.addEventListener('touchmove', e => { if (!el) return; const y=e.touches[0].clientY-sy, x=e.touches[0].clientX-sx;
-    if (!drag) { if (y>6 && y>Math.abs(x)) drag=true; else if (Math.abs(y)>8 || Math.abs(x)>8) { el=null; return; } else return; }
-    e.preventDefault(); dy=Math.max(0,y); el.style.transition='none'; el.style.transform=`translateY(${dy*0.9}px) rotate(${Math.min(dy,200)/60}deg)`; }, { passive:false });
-  document.addEventListener('touchend', () => { if (!el) return; const c=el; el=null; if (!drag) return; window.__noTap = Date.now();
-    if (dy>60) {
-      const a = c.animate([{ transform:c.style.transform, opacity:1 }, { transform:`translateY(${dy+80}px) rotate(4deg)`, opacity:0 }], { duration:180, easing:'ease-in', fill:'forwards' });
-      a.onfinish = () => { const last = S.cards.pop(); S.cards.unshift(last); S.ci = S.cards.indexOf(S.card); if (S.ci<0) { S.ci=0; S.card=S.cards[0]; } save(); render();
-        const nf = document.querySelector('.wlast'); if (nf && !RM()) nf.animate([{ transform:'translateY(-30px) scale(.97)', opacity:.6 }, { transform:'none', opacity:1 }], { duration:280, easing:EASE });
-        const nb = document.querySelector('.wpeek'); if (nb && !RM()) nb.animate([{ opacity:0 }, { opacity:1 }], { duration:260 }); };
-    } else { c.style.transition='transform .22s ease'; c.style.transform=''; } }, { passive:true });
+/* Перетасовка: тянешь стопку вниз — задняя (верхняя) карта съезжает вперёд поверх передней */
+(() => { let st=null, pk=null, fr=null, sy=0, sx=0, dy=0, drag=false, dist=0;
+  const reset = () => { if (pk) { pk.style.transition=''; pk.style.transform=''; pk.style.overflow=''; pk.style.height=''; pk.style.zIndex=''; } };
+  document.addEventListener('touchstart', e => { const w = e.target.closest('.wstack'); if (!w || e.touches.length!==1 || V.scr!=='card' || V.open!=null || S.cards.length<2) { st=null; return; }
+    st=w; pk=w.querySelector('.wpeek'); fr=w.querySelector('.wlast'); if (!pk || !fr) { st=null; return; }
+    sy=e.touches[0].clientY; sx=e.touches[0].clientX; dy=0; drag=false; dist = fr.getBoundingClientRect().top - pk.getBoundingClientRect().top; }, { passive:true });
+  document.addEventListener('touchmove', e => { if (!st) return; const y=e.touches[0].clientY-sy, x=e.touches[0].clientX-sx;
+    if (!drag) { if (y>6 && y>Math.abs(x)) { drag=true; pk.style.height = pk.offsetHeight+'px'; pk.style.overflow='visible'; pk.style.zIndex='5'; pk.style.transition='none'; }
+      else if (Math.abs(y)>8 || Math.abs(x)>8) { st=null; return; } else return; }
+    e.preventDefault(); dy=Math.max(0, Math.min(y*1.1, dist)); pk.style.transform=`translateY(${dy}px)`; }, { passive:false });
+  document.addEventListener('touchend', () => { if (!st) return; st=null; if (!drag) return; window.__noTap = Date.now();
+    if (dy > Math.min(50, dist*0.35)) {
+      pk.style.transition='transform .18s ease-out'; pk.style.transform=`translateY(${dist}px)`;
+      setTimeout(() => { const first = S.cards.shift(); S.cards.push(first); S.ci = S.cards.indexOf(S.card); if (S.ci<0) { S.ci=0; S.card=S.cards[0]; } save(); render();
+        const peeks = document.querySelectorAll('.wstack .wpeek'), old = peeks[peeks.length-1], nf = document.querySelector('.wstack .wlast');
+        if (old && nf && !RM()) { const d2 = nf.getBoundingClientRect().top - old.getBoundingClientRect().top; old.animate([{ transform:`translateY(${d2}px)` }, { transform:'none' }], { duration:260, easing:EASE }); }
+      }, 190);
+    } else { pk.style.transition='transform .2s ease'; pk.style.transform=''; setTimeout(reset, 210); } }, { passive:true });
 })();
 /* Свайп вниз по открытой карте — вернуть в стопку, как в Wallet */
 (() => { let el=null, sy=0, sx=0, dy=0, drag=false;
