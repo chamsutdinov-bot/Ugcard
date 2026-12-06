@@ -157,6 +157,12 @@ input.fin:focus-visible{outline:none}
 .tabs2 button{border:0;background:transparent;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;padding:6px 0;border-radius:14px;cursor:pointer;min-height:48px}
 .tabs2 button.on{color:#fff;background:var(--sec)}.tabs2 button.on svg{color:var(--acc2)}
 details summary::-webkit-details-marker{display:none}
+.tcard.k-prem{--k:#e8b85a;--kt:rgba(232,184,90,.13)}.tcard.k-std{--k:#6ea8ff;--kt:rgba(80,140,255,.14)}.tcard.k-plast{--k:#c9cad3;--kt:rgba(201,202,211,.08)}
+.tcard[class*=k-]{background:linear-gradient(135deg,var(--card) 45%,var(--kt));border-color:color-mix(in srgb,var(--k) 22%,var(--line))}
+.tcard[class*=k-].on{border-color:var(--k);box-shadow:0 0 0 1px var(--k) inset,0 0 22px -6px var(--k)}
+.tcard[class*=k-] .tc-n{color:var(--k)}
+.tcard[class*=k-] .tc-bot b{color:var(--k)}
+.tcard[class*=k-] .tc-d{color:#b5b6c0}
 .tc-img.t-plast{background:#15151a}
 .pl-tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:var(--acc2);margin-bottom:6px}
 .pl-b{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.pl-b:last-child{border:0}
@@ -290,11 +296,11 @@ const R = {
   issue1: () => `
     ${top(S.card?'card':'home','<span class="mut">Шаг 1 из 4</span>')}${steps(1)}
     <h1>Выберите карту</h1>
-    ${['prem','std'].map(k => { const t = TAR[k], on = (V.tar||'prem') === k; return `<button class="tcard${on?' on':''}" data-tar="${k}">
+    ${['prem','std'].map(k => { const t = TAR[k], on = (V.tar||'prem') === k; return `<button class="tcard k-${k}${on?' on':''}" data-tar="${k}">
       <div class="tc-top"><div class="tc-txt"><div class="tc-chips"><span>Apple Pay</span><span>Google Pay</span><span>USD</span></div><div class="tc-n">${t.n}</div><div class="tc-d">${t.d}</div></div>
       <div class="tc-img ${k==='std'?'t-std':'t-prem'}"><img src="${LOGO}" alt=""></div></div>
       <div class="tc-bot"><div><b>${rub(t.p)}</b><span>Стоимость выпуска</span></div><div><b>${t.rate.toFixed(2)} ₽</b><span>${k==='prem'?'Лучший курс $1':'Курс за $1'}</span></div><div><b>${t.tx?'$'+t.tx.toFixed(2):'$0'}</b><span>За операцию</span></div></div></button>`; }).join('')}
-    <button class="tcard${V.tar==='plast'?' on':''}" data-tar="plast">
+    <button class="tcard k-plast${V.tar==='plast'?' on':''}" data-tar="plast">
       <div class="tc-top"><div class="tc-txt"><div class="tc-chips"><span>Visa</span><span>Пластик</span><span>Скоро</span></div><div class="tc-n">Пластиковая карта</div><div class="tc-d">Платить в магазинах за рубежом можно и без телефона</div></div>
       <div class="tc-img t-plast"><img src="${LOGO}" alt=""></div></div>
       <div class="tc-bot"><div><b>Скоро</b><span>Стоимость выпуска</span></div><div><b>01/2031</b><span>Срок действия</span></div><div><b>При запуске</b><span>Доставка</span></div></div></button>
@@ -504,7 +510,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.06-19';
+const UG_VER = '2026.12.07-01';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
