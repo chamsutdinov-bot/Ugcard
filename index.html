@@ -238,7 +238,7 @@ document.documentElement.style.setProperty('--vbg', `url(${VIPBG})`);
 document.documentElement.style.setProperty('--pbg', `url(${PREMBG})`);
 document.documentElement.style.setProperty('--sbg', `url(${typeof SUBBG!=='undefined'?SUBBG:CARDBG})`);
 document.documentElement.style.setProperty('--gbg', `url(${GYMBG})`);
-const cardV = (num, name, c = S.card) => `<div class="cardv ${c ? (c.tar==='std' ? 't-std' : 't-prem') : ''}"><div style="display:flex;justify-content:space-between"><img class="ug" src="${LOGO}" alt="UG" draggable="false"><div class="tagc">${c && (c.tar==='prem' || c.tar==='std') ? '' : `<span class="chip">Для всего</span>`}</div></div>${c && c.num ? `<div class="cbal"><div class="bal">${usd(c.bal||0)}</div><div class="l4">•••• ${c.num.slice(-4)}</div></div>` : `<div class="num">${num}</div>`}<div class="ft"><span>${c && c.tar==='prem' ? 'Premium Gold' : c && c.tar==='std' ? 'Для подписок' : esc(name)}</span><span>VISA</span></div></div>`;
+const cardV = (num, name, c = S.card) => `<div class="cardv ${c ? (c.tar==='std' ? 't-std' : 't-prem') : ''}"><div style="display:flex;justify-content:space-between"><img class="ug" src="${LOGOC}" alt="UG" draggable="false"><div class="tagc">${c && (c.tar==='prem' || c.tar==='std') ? '' : `<span class="chip">Для всего</span>`}</div></div>${c && c.num ? `<div class="cbal"><div class="bal">${usd(c.bal||0)}</div><div class="l4">•••• ${c.num.slice(-4)}</div></div>` : `<div class="num">${num}</div>`}<div class="ft"><span>${c && c.tar==='prem' ? 'Premium Gold' : c && c.tar==='std' ? 'Для подписок' : esc(name)}</span><span>VISA</span></div></div>`;
 const TAR = { std:{ n:'UG Подписки', d:'Для оплаты подписок и сервисов: музыка, кино, ИИ, игры', p:2990, base:1650, fee:0, tx:0.20, rate:94.2 }, prem:{ n:'Золотая Премиум', d:'Для всего: подписки, покупки, поездки. Лучший курс, без комиссий', p:9990, base:1650, fee:0, tx:0, rate:89.2 } };
 const tarSel = () => TAR[V.tar] || TAR.prem;
 const tarCard = () => TAR[(S.card && S.card.tar) || 'prem'];
@@ -323,11 +323,11 @@ const R = {
     <h1>Выберите карту</h1>
     ${['prem','std'].map(k => { const t = TAR[k], on = (V.tar||'prem') === k; return `<button class="tcard k-${k}${on?' on':''}" data-tar="${k}">
       <div class="tc-top"><div class="tc-txt"><div class="tc-chips"><span>Apple Pay</span><span>Google Pay</span></div><div class="tc-n">${t.n}</div><div class="tc-d">${k==='prem'?'Для всего: подписки, покупки, поездки':'Музыка, кино, ИИ, игры'}</div></div>
-      <div class="tc-img ${k==='std'?'t-std':'t-prem'}"><img src="${LOGO}" alt=""></div></div>
+      <div class="tc-img ${k==='std'?'t-std':'t-prem'}"><img src="${LOGOC}" alt=""></div></div>
       <div class="tc-bot"><div><b>${rub(t.p)}</b><span>Выпуск</span></div><div><b>${t.rate.toFixed(2)} ₽</b><span>Курс $1</span></div><div><b>${t.tx?'$'+t.tx.toFixed(2):'$0'}</b><span>За операцию</span></div></div></button>`; }).join('')}
     <button class="tcard k-plast${V.tar==='plast'?' on':''}" data-tar="plast">
       <div class="tc-top"><div class="tc-txt"><div class="tc-chips"><span>Visa</span><span>Пластик</span><span>Скоро</span></div><div class="tc-n">VIP</div><div class="tc-d">Платить без телефона</div></div>
-      <div class="tc-img t-plast"><img src="${LOGO}" alt=""><svg class="nfc" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-label="Бесконтактная оплата"><path d="M8.5 9a4.5 4.5 0 0 1 0 6"/><path d="M11.5 6.5a8 8 0 0 1 0 11"/><path d="M14.5 4a11.5 11.5 0 0 1 0 16"/><path d="M5.5 11.2a1.5 1.5 0 0 1 0 1.6"/></svg></div></div>
+      <div class="tc-img t-plast"><img src="${LOGOC}" alt=""><svg class="nfc" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-label="Бесконтактная оплата"><path d="M8.5 9a4.5 4.5 0 0 1 0 6"/><path d="M11.5 6.5a8 8 0 0 1 0 11"/><path d="M14.5 4a11.5 11.5 0 0 1 0 16"/><path d="M5.5 11.2a1.5 1.5 0 0 1 0 1.6"/></svg></div></div>
       <div class="tc-bot"><div><b>Скоро</b><span>Выпуск</span></div><div><b>01/2031</b><span>Срок</span></div><div><b>Позже</b><span>Доставка</span></div></div></button>
     <div class="note" style="margin-top:14px">Нажми на карту — откроются условия и возможности.<br>Демо-цены. Настоящие — после договора с Aura</div>`,
 
@@ -338,7 +338,7 @@ const R = {
                    : [['Выпуск карты', rub(t.p)],['Курс', `$1 = ${t.rate.toFixed(2)} ₽`],['Комиссия за пополнение', feeTxt(t)],['Комиссия за операцию', txTxt(t)]];
     return `
     ${top('issue1')}
-    <div class="td-hero k-${k}"><div class="tc-img ${k==='std'?'t-std':k==='plast'?'t-plast':'t-prem'}"><img src="${LOGO}" alt="">${P?'<svg class="nfc" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8.5 9a4.5 4.5 0 0 1 0 6"/><path d="M11.5 6.5a8 8 0 0 1 0 11"/><path d="M14.5 4a11.5 11.5 0 0 1 0 16"/><path d="M5.5 11.2a1.5 1.5 0 0 1 0 1.6"/></svg>':''}</div>
+    <div class="td-hero k-${k}"><div class="tc-img ${k==='std'?'t-std':k==='plast'?'t-plast':'t-prem'}"><img src="${LOGOC}" alt="">${P?'<svg class="nfc" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8.5 9a4.5 4.5 0 0 1 0 6"/><path d="M11.5 6.5a8 8 0 0 1 0 11"/><path d="M14.5 4a11.5 11.5 0 0 1 0 16"/><path d="M5.5 11.2a1.5 1.5 0 0 1 0 1.6"/></svg>':''}</div>
       <div class="td-n">${name}</div><div class="td-s">${sub}</div></div>
     ${P ? '<div class="pl-tag">★ Персональное предложение · скоро</div>' : `<div class="box td-rate k-${k}"><span class="mut">Актуальный курс</span><b>$1 = ${t.rate.toFixed(2)} ₽</b></div>`}
     <div class="td-grid k-${k}">${FEAT[k].map(([i,a,b,im])=>`<div class="td-f"><div>${a}</div><span>${b}</span><img src="${FIMG[im]}" alt="" draggable="false"></div>`).join('')}</div>
@@ -550,7 +550,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.07-10';
+const UG_VER = '2026.12.07-11';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
