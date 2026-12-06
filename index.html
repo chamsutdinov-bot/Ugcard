@@ -272,7 +272,7 @@ const R = {
     <h1 style="margin:0 0 4px">Пластиковая карта на особых условиях</h1>
     <div class="mut" style="margin-bottom:12px">Премиальная пластиковая карта Visa — платить в магазинах за рубежом можно и без телефона</div>
     <div class="box" style="padding:2px 16px">
-      ${[['📅','Срок действия до 01/2031','Дольше виртуальной (3 года)'],['✉️','Нужен только e-mail','Для оформления карты'],['%','Лучший курс на пополнение','Пополнение рублями по СБП'],['🌍','Работает по всему миру','Visa, оплата в долларах'],['🚚','Доставка','Сроки и стоимость сообщим при запуске']].map(([i,t,d])=>`<div class="pl-b"><i>${i}</i><div><div>${t}</div><div class="sm mut">${d}</div></div></div>`).join('')}
+      ${[['<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--acc2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>','Срок действия до 01/2031','Дольше виртуальной (3 года)'],['<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--acc2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>','Нужен только e-mail','Для оформления карты'],['<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--acc2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>','Лучший курс на пополнение','Пополнение рублями по СБП'],['<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--acc2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 2.6 15.3 0 18M12 3c-2.6 2.7-2.6 15.3 0 18"/></svg>','Работает по всему миру','Visa, оплата в долларах'],['<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--acc2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.5h11v9h-11zM13.5 9.5h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>','Доставка','Сроки и стоимость сообщим при запуске']].map(([i,t,d])=>`<div class="pl-b"><i>${i}</i><div><div>${t}</div><div class="sm mut">${d}</div></div></div>`).join('')}
     </div>
     <div class="box"><div style="font-size:20px;margin-bottom:6px">Отличия карт</div>
       <table class="pl-t"><tr><th>Возможность</th><th>Виртуальная</th><th>Пластиковая</th></tr>
@@ -507,7 +507,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.06-17';
+const UG_VER = '2026.12.06-18';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
