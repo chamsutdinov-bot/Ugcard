@@ -153,8 +153,10 @@ input.fin:focus-visible{outline:none}
 .sbpi{height:26px;width:auto;display:block}
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:5;background:linear-gradient(transparent,var(--bg) 22%);padding:18px 18px max(6px, calc(env(safe-area-inset-bottom) - 22px))}
 .dock>*{max-width:484px;margin-left:auto;margin-right:auto}
-.tabs2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:10px;background:#0d0d10;border:1px solid var(--line);border-radius:20px;padding:6px}
-.tabs2 button{border:0;background:transparent;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;padding:6px 0;border-radius:14px;cursor:pointer;min-height:48px}
+.dock>.sbpb{display:flex;width:84%;max-width:410px}
+.tabs2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:8px;background:#0d0d10;border:1px solid var(--line);border-radius:12px;padding:2px}
+.tabs2 button{border:0;background:transparent;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9px;line-height:1;padding:3px 0 2px;border-radius:9px;cursor:pointer;min-height:0;gap:2px}
+.tabs2 button svg{width:14px;height:14px}
 .tabs2 button.on{color:#fff;background:var(--sec)}.tabs2 button.on svg{color:var(--acc2)}
 details summary::-webkit-details-marker{display:none}
 .tcard.k-prem{--k:#e8b85a;--kt:rgba(232,184,90,.13)}.tcard.k-std{--k:#6ea8ff;--kt:rgba(80,140,255,.14)}.tcard.k-plast{--k:#c9cad3;--kt:rgba(201,202,211,.08)}
@@ -1835,7 +1837,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.07-20';
+const UG_VER = '2026.12.07-21';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
