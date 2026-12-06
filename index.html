@@ -473,14 +473,14 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.06-12';
+const UG_VER = '2026.12.06-13';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
   if (busy) return;
-  fetch(location.pathname + '?u=' + Date.now(), { cache: 'no-store' })
+  fetch(location.pathname + '?u=' + Date.now(), { cache: 'no-store', headers: { 'Cache-Control': 'no-cache' } })
     .then(r => r.ok ? r.text() : '')
-    .then(t => { const m = t.match(/UG_VER = '([^']+)'/); if (m && m[1] !== UG_VER) { try { sessionStorage.setItem('ug_scr', V.scr); } catch(e) {} location.replace(location.pathname + '?v=' + encodeURIComponent(m[1])); } })
+    .then(t => { const m = t.match(/UG_VER = '([^']+)'/); if (m && m[1] !== UG_VER) { try { sessionStorage.setItem('ug_scr', V.scr); } catch(e) {} location.replace(location.pathname + '?v=' + encodeURIComponent(m[1]) + '&t=' + Date.now()); } })
     .catch(() => {});
 };
 /* Свайп назад: окно закрывается свайпом вниз или вправо, карта переворачивается обратно */
