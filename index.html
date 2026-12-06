@@ -157,6 +157,16 @@ input.fin:focus-visible{outline:none}
 .tabs2 button{border:0;background:transparent;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;padding:6px 0;border-radius:14px;cursor:pointer;min-height:48px}
 .tabs2 button.on{color:#fff;background:var(--sec)}.tabs2 button.on svg{color:var(--acc2)}
 details summary::-webkit-details-marker{display:none}
+.pl-hero{position:relative;aspect-ratio:1.586;border-radius:20px;border:1px solid var(--line);background:#050506 var(--pbg) right center/cover;overflow:hidden;margin:6px 0 14px}
+.pl-hero img{position:absolute;left:7%;top:12%;width:34%}
+.pl-hero b{position:absolute;left:7%;bottom:10%;font-style:italic;font-size:15px;color:#fff}
+.pl-tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:var(--acc2);margin-bottom:6px}
+.pl-b{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.pl-b:last-child{border:0}
+.pl-b i{flex:0 0 38px;height:38px;border-radius:12px;background:rgba(255,255,255,.06);display:grid;place-items:center;font-style:normal;font-size:18px}
+.pl-t{width:100%;border-collapse:collapse;font-size:14px}.pl-t th{font-size:12px;color:var(--mut);font-weight:700;text-align:center;padding:6px 4px}.pl-t th:first-child,.pl-t td:first-child{text-align:left}
+.pl-t td{padding:8px 4px;text-align:center;border-top:1px solid var(--line)}.pl-y{color:#4cd07d;font-weight:900}.pl-n{color:var(--mut)}
+.pl-pay{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.pl-pay button{padding:12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:#fff;font:inherit;font-weight:800}.pl-pay button:last-child{grid-column:1/-1}
+.pl-x{padding:6px 0 0 0;margin:0;list-style:none}.pl-x li{padding:5px 0 5px 22px;position:relative}.pl-x li:before{content:'✕';position:absolute;left:0;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -227,6 +237,8 @@ const bindLat = () => { const inp = $('lat'); if (!inp) return; inp.addEventList
 const maskOf = c => c ? c.num.slice(0,4)+' '+c.num.slice(4,6)+'•• •••• '+c.num.slice(-4) : '•••• •••• •••• ••••';
 const masked = () => maskOf(S.card);
 
+const PAYQ = () => `<details class="row" style="display:block"><summary style="cursor:pointer;list-style:none">Как привязать к Apple Pay и Google Pay?</summary><div class="sm mut" style="padding-top:8px;font-weight:700">Пошаговые инструкции для Apple Pay, Google Pay и оплаты в App Store:</div><div class="pl-pay"><button data-act="pay_apple">Apple Pay</button><button data-act="pay_google">Google Pay</button><button data-act="pay_store">App Store</button></div></details>`;
+const FORBQ = () => `<details class="row" style="display:block;border:0"><summary style="cursor:pointer;list-style:none">Запрещённые операции</summary><ul class="pl-x sm mut" style="font-weight:700">${['Брокеры, форекс и инвестиции','Покупка криптовалюты','Азартные игры','Взрослый контент 18+','Покупка подарочных карт','Оплата российских сервисов и магазинов РФ'].map(x=>`<li>${x}</li>`).join('')}</ul></details>`;
 const R = {
   home: () => `
     <div style="height:20px"></div>
@@ -234,6 +246,7 @@ const R = {
       <div class="item" style="justify-content:space-between;align-items:flex-end;width:100%"><div><div class="t">Universal Gym</div><div class="mut">${gymSub()}</div>${S.card?'':'<div class="sm" style="color:var(--acc2);margin-top:6px">Работает после покупки карты UG</div>'}</div><span class="go">${ICO.go}</span></div></button>
     <button class="box tile tilebg" data-go="${S.card?'card':'issue1'}"><span aria-hidden="true"></span>
       <div class="item" style="justify-content:space-between;align-items:flex-end;width:100%"><div><img src="${LOGOC}" alt="UG Card" style="width:150px;height:auto;display:block;margin-bottom:8px"><div class="mut">Зарубежная карта · пополнение по СБП</div></div><span class="go">${ICO.go}</span></div></button>
+    <button class="box item" data-go="plast" style="width:100%;text-align:left;cursor:pointer"><div style="flex:1"><div class="sm" style="color:var(--acc2)">★ Персональное предложение · скоро</div><div>Пластиковая карта на особых условиях</div></div><span class="go" style="width:40px;height:40px">${ICO.go}</span></button>
     <div class="minis">
       <button class="box mini" data-go="ref"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--acc2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M19 8v6M16 11h6"/></svg><span>Пригласи друга</span></button>
       <button class="box mini" data-act="chat"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--acc2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 1 3.2 6.4L4 20l1-3.6A8 8 0 0 1 4 12z"/></svg><span>Поддержка</span></button>
@@ -251,6 +264,24 @@ const R = {
       <div class="row" style="border:0"><span class="mut">Получено бонусов</span><span>$0</span></div>
     </div>
     <div class="note">Друг выпускает карту по твоей ссылке — вы оба получаете бонус. Размер бонуса пока не задан, настроим, когда решишь.</div>`; },
+
+  plast: () => `
+    ${top('home','<span>Пластиковая карта</span>')}
+    <div class="pl-tag">★ Персональное предложение · скоро</div>
+    <div class="pl-hero"><img src="${LOGO}" alt=""><b>Premium Gold · пластик</b></div>
+    <h1 style="margin:0 0 4px">Пластиковая карта на особых условиях</h1>
+    <div class="mut" style="margin-bottom:12px">Премиальная пластиковая карта Visa — платить в магазинах за рубежом можно и без телефона</div>
+    <div class="box" style="padding:2px 16px">
+      ${[['📅','Срок действия до 01/2031','Дольше виртуальной (3 года)'],['✉️','Нужен только e-mail','Для оформления карты'],['%','Лучший курс на пополнение','Пополнение рублями по СБП'],['🌍','Работает по всему миру','Visa, оплата в долларах'],['🚚','Доставка','Сроки и стоимость сообщим при запуске']].map(([i,t,d])=>`<div class="pl-b"><i>${i}</i><div><div>${t}</div><div class="sm mut">${d}</div></div></div>`).join('')}
+    </div>
+    <div class="box"><div style="font-size:20px;margin-bottom:6px">Отличия карт</div>
+      <table class="pl-t"><tr><th>Возможность</th><th>Виртуальная</th><th>Пластиковая</th></tr>
+      ${[['Apple Pay / Google Pay',1,1],['Отели',1,1],['Авиабилеты',1,1],['Подписки',1,1],['Оплата в магазине без телефона',0,1]].map(([n,a,b])=>`<tr><td>${n}</td><td class="${a?'pl-y':'pl-n'}">${a?'✓':'✕'}</td><td class="${b?'pl-y':'pl-n'}">${b?'✓':'✕'}</td></tr>`).join('')}</table></div>
+    <div class="box" style="padding:4px 16px">
+      ${[['Когда я получу карту?','Пластиковая карта скоро появится. Сроки и стоимость доставки сообщим в приложении при запуске.'],['Как активировать пластиковую карту?','Когда карта придёт, активируй её в приложении UG Карта. После этого её можно пополнять по СБП и сразу пользоваться.']].map(([q,a])=>`<details class="row" style="display:block"><summary style="cursor:pointer;list-style:none">${q}</summary><div class="sm mut" style="padding-top:8px;font-weight:700">${a}</div></details>`).join('')}
+      ${PAYQ()}${FORBQ()}
+    </div>
+    <div class="bottom"><button class="btn" data-act="plastSoon">Узнать больше</button></div>`,
 
   tariffs: () => `
     ${top('home','<span>Тарифы и комиссии</span>')}
@@ -327,7 +358,7 @@ const R = {
     <div class="top"><span style="font-size:24px">Поддержка</span></div>
     <button class="btn" data-act="chat">Написать в поддержку</button>
     <div class="box" style="padding:4px 16px">
-      ${[['Как пополнить карту?','Нажми «Пополнить», выбери сумму и оплати через СБП из приложения своего банка.'],['Где номер карты и CVV?','Нажми на карту на главном экране — она перевернётся и покажет номер, срок, CVV и адрес для оплаты подписок.'],['Почему не прошла оплата?','Проверь баланс и адрес в реквизитах. Если не помогло — напиши нам.'],['Как получить бонус Universal Gym?','Скидка открывается после покупки карты, подписка — после первого пополнения.']].map(([q,a])=>`<details class="row" style="display:block"><summary style="cursor:pointer;list-style:none">${q}</summary><div class="sm mut" style="padding-top:8px;font-weight:700">${a}</div></details>`).join('')}
+      ${[['Как пополнить карту?','Нажми «Пополнить», выбери сумму и оплати через СБП из приложения своего банка.'],['Где номер карты и CVV?','Нажми на карту на главном экране — она перевернётся и покажет номер, срок, CVV и адрес для оплаты подписок.'],['Почему не прошла оплата?','Проверь баланс и адрес в реквизитах. Если не помогло — напиши нам.'],['Как получить бонус Universal Gym?','Скидка открывается после покупки карты, подписка — после первого пополнения.']].map(([q,a])=>`<details class="row" style="display:block"><summary style="cursor:pointer;list-style:none">${q}</summary><div class="sm mut" style="padding-top:8px;font-weight:700">${a}</div></details>`).join('')}${PAYQ()}${FORBQ()}
     </div>`,
 
   profile: () => `
@@ -453,6 +484,9 @@ const ACT = {
   flip: () => { const f = document.querySelector('.flip'); if (!f) return; f.classList.add('flipped'); setTimeout(ACT.req, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 480); },
   copyLat: () => { const v = (S.card.latin||'').trim(); if (v) { try { navigator.clipboard.writeText(v).catch(()=>{}); } catch(e) {} } },
   chat: () => sheet(`<div class="lbl">ПОДДЕРЖКА · ДЕМО</div><div style="font-weight:700">Здесь откроется чат поддержки в Telegram. Ссылку поставим, когда будет аккаунт поддержки.</div><button class="btn2" data-act="close">Понятно</button>`),
+  pay_apple: () => ACT.payHow('apple'), pay_google: () => ACT.payHow('google'), pay_store: () => ACT.payHow('store'),
+  plastSoon: () => sheet(`<div class="lbl">ПЛАСТИКОВАЯ КАРТА</div><div style="font-weight:700">Пластиковая карта скоро появится. Когда откроем оформление, сообщим здесь, в приложении.</div><button class="btn2" data-act="close">Понятно</button>`),
+  payHow: (k) => { const H = { apple:['APPLE PAY',['Открой карту в UG Карте и нажми «Добавить в Apple Wallet»','Или в приложении Wallet нажми «+» → «Дебетовая или кредитная карта» и введи данные карты','Подтверди карту кодом из уведомления']], google:['GOOGLE PAY',['Открой Google Кошелёк и нажми «Добавить в Кошелёк»','Выбери «Платёжная карта» и введи данные UG Карты','Подтверди карту кодом из уведомления']], store:['APP STORE',['Настройки → твоё имя → «Оплата и доставка»','Нажми «Добавить способ оплаты» → «Кредитная или дебетовая карта»','Введи данные UG Карты и адрес из раздела «Данные карты»']] }[k] || ['APPLE PAY',[]]; sheet(`<div class="lbl">${H[0]} · ДЕМО</div><ol style="margin:0;padding-left:20px;font-weight:700">${H[1].map(x=>`<li style="padding:4px 0">${x}</li>`).join('')}</ol><div class="sm mut">Заработает, когда подключим платформу карт.</div><button class="btn2" data-act="close">Понятно</button>`); },
   apay: () => sheet(`<div class="lbl">APPLE PAY</div><div style="font-weight:700">Карта добавится в Wallet, когда подключим Aura. Для России нужно сменить регион iPhone.</div><button class="btn2" data-act="close">Понятно</button>`),
   reset: () => sheet(`<div style="font-size:20px">Сбросить демо?</div><div class="mut" style="font-weight:700">Удалятся карта, баланс и операции. Это только в этом браузере.</div><button class="btn" id="ok">Сбросить</button><button class="btn2" data-act="close">Отмена</button>`) || ($('ok').onclick = () => { S = fresh(); save(); V.promo=''; V.promoOk=false; close(); go('home'); }),
   close
@@ -473,7 +507,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.06-16';
+const UG_VER = '2026.12.06-17';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
