@@ -473,7 +473,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.06-07';
+const UG_VER = '2026.12.06-08';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
@@ -507,46 +507,49 @@ setInterval(checkUpdate, 30000);
 /* Запрет увеличения пальцами (iOS Safari игнорирует user-scalable) */
 ['gesturestart','gesturechange','gestureend'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive:false }));
 document.addEventListener('touchmove', e => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive:false });
-/* Перетасовка: тянешь стопку вниз — задняя (верхняя) карта съезжает вперёд поверх передней, пружинисто */
-(() => { let st=null, pk=null, fr=null, sy=0, sx=0, dy=0, drag=false, dist=0;
-  const SPRING = 'cubic-bezier(.25,.1,.25,1)';  /* плавно, без пружинки */
+/* Перетасовка-карусель: тянешь стопку вниз — задняя карта сначала уходит вниз за передней,
+   выходит из-под неё снизу, а потом поднимается и встаёт поверх. Бывшая передняя уходит назад в стопку. */
+(() => { let busy=false, st=null, pk=null, fr=null, sy=0, sx=0, dy=0, drag=false, dist=0, H=0;
+  const EZ = 'cubic-bezier(.4,0,.2,1)';
   const clr = el => { if (!el) return; ['transition','transform','overflow','height','zIndex','filter'].forEach(k => el.style[k]=''); };
-  document.addEventListener('touchstart', e => { const w = e.target.closest('.wstack'); if (!w || e.touches.length!==1 || V.scr!=='card' || V.open!=null || S.cards.length<2) { st=null; return; }
+  const rot = () => { const first = S.cards.shift(); S.cards.push(first); S.ci = S.cards.indexOf(S.card); if (S.ci<0) { S.ci=0; S.card=S.cards[0]; } save(); render(); };
+  document.addEventListener('touchstart', e => { const w = e.target.closest('.wstack'); if (!w || e.touches.length!==1 || V.scr!=='card' || V.open!=null || S.cards.length<2 || busy) { st=null; return; }
     st=w; pk=w.querySelector('.wpeek'); fr=w.querySelector('.wlast'); if (!pk || !fr) { st=null; return; }
-    pk.getAnimations().forEach(a => a.finish()); fr.getAnimations().forEach(a => a.finish());
-    sy=e.touches[0].clientY; sx=e.touches[0].clientX; dy=0; drag=false; dist = fr.getBoundingClientRect().top - pk.getBoundingClientRect().top; }, { passive:true });
+    sy=e.touches[0].clientY; sx=e.touches[0].clientX; dy=0; drag=false;
+    dist = fr.getBoundingClientRect().top - pk.getBoundingClientRect().top; H = fr.offsetHeight; }, { passive:true });
   document.addEventListener('touchmove', e => { if (!st) return; const y=e.touches[0].clientY-sy, x=e.touches[0].clientX-sx;
-    if (!drag) { if (y>6 && y>Math.abs(x)) { drag=true; pk.style.height = pk.offsetHeight+'px'; pk.style.overflow='visible'; pk.style.zIndex='5'; pk.style.transition='none'; fr.style.transition='none'; }
+    if (!drag) { if (y>6 && y>Math.abs(x)) { drag=true; pk.style.height = pk.offsetHeight+'px'; pk.style.overflow='visible'; pk.style.zIndex='1'; pk.style.transition='none'; fr.style.transition='none'; }
       else if (Math.abs(y)>8 || Math.abs(x)>8) { st=null; return; } else return; }
     e.preventDefault();
-    const raw = y*1.05; dy = raw<=dist ? Math.max(0,raw) : dist + (raw-dist)*0.25;  /* резиновый упор после края */
-    const p = Math.min(1, dy/dist);
-    pk.style.transform = `translate3d(0,${dy}px,0) scale(${1+0.03*Math.sin(p*Math.PI)})`;
-    fr.style.transform = `translate3d(0,${p*fr.offsetHeight*0.45}px,0) scale(${1-0.04*p})`; fr.style.filter = `brightness(${1-0.2*p})`; }, { passive:false });
-  document.addEventListener('touchend', () => { if (!st) return; st=null; if (!drag) return; window.__noTap = Date.now();
-    if (dy > Math.min(50, dist*0.35) && !RM()) {
-      /* FLIP: запоминаем, где каждая карта сейчас, перестраиваем и пружиной ведём на новые места */
-      const before = new Map(); [...document.querySelectorAll('.wstack > button')].forEach(b => { const c = S.cards[+b.dataset.open]; before.set(c, { t:b.getBoundingClientRect().top, s:b===pk?1+0.03*Math.sin(Math.min(1,dy/dist)*Math.PI):b===fr?1-0.05*Math.min(1,dy/dist):1 }); });
-      const first = S.cards.shift(); S.cards.push(first); S.ci = S.cards.indexOf(S.card); if (S.ci<0) { S.ci=0; S.card=S.cards[0]; } save(); render();
-      const bs = [...document.querySelectorAll('.wstack > button')], n = bs.length; const frTop = bs[n-1].getBoundingClientRect().top;
-      bs.forEach((b,i) => { const o = before.get(S.cards[+b.dataset.open]); if (!o) return; const d = o.t - b.getBoundingClientRect().top;
-        const front = i===n-1, oldFront = i===n-2;
+    const max = dist + H*0.9, raw = Math.max(0, y*1.1); dy = raw<=max ? raw : max + (raw-max)*0.2;
+    const p = Math.min(1, dy/max);
+    pk.style.transform = `translate3d(0,${dy}px,0)`;                 /* идёт вниз ЗА передней картой */
+    fr.style.transform = `scale(${1-0.03*p})`; }, { passive:false });
+  document.addEventListener('touchend', () => { if (!st) return; const w=st; st=null; if (!drag) return; window.__noTap = Date.now();
+    const max = dist + H*0.9;
+    if (dy < H*0.3) { pk.style.transition = fr.style.transition = `transform .5s ${EZ}`; pk.style.transform=''; fr.style.transform='';
+      const a1=pk, a2=fr; setTimeout(() => { clr(a1); clr(a2); }, 520); return; }
+    if (RM()) { rot(); return; }
+    busy = true;
+    /* 1) досылаем карту вниз, пока она полностью не выйдет из-под передней */
+    const down = dist + H + 6, t1 = Math.max(180, Math.min(420, (down-dy)*2.2));
+    pk.style.transition = `transform ${t1}ms ${EZ}`; pk.style.transform = `translate3d(0,${down}px,0)`;
+    fr.style.transition = `transform ${t1}ms ${EZ}`; fr.style.transform = 'scale(.97)';
+    setTimeout(() => {
+      const oldTop = fr.getBoundingClientRect().top, lowTop = pk.getBoundingClientRect().top;
+      rot();
+      const bs = [...document.querySelectorAll('.wstack > button')], n = bs.length;
+      bs.forEach((b,i) => { const front = i===n-1, oldFront = i===n-2, top = b.getBoundingClientRect().top;
         if (!front) { b.style.height=b.offsetHeight+'px'; b.style.overflow='visible'; }
-        /* бывшая передняя: сначала уходит вниз, потом ныряет под новую переднюю и поднимается назад в стопку */
-        const ch = (b.querySelector('.cardv')||b).offsetHeight, low = Math.max(d + ch*0.12, frTop + ch*0.55 - b.getBoundingClientRect().top);
-        const kf = front
-          ? [{ transform:`translate3d(0,${d}px,0) scale(1.03)` }, { transform:'none' }]
-          : oldFront
-          ? [{ transform:`translate3d(0,${d}px,0) scale(.96)`, filter:'brightness(.8)', easing:'ease-out' }, { transform:`translate3d(0,${low}px,0) scale(.94)`, filter:'brightness(.7)', offset:.3, easing:'ease-in-out' }, { transform:'none', filter:'none' }]
-          : [{ transform:`translate3d(0,${d}px,0)` }, { transform:'none' }];
-        const an = b.animate(kf, { duration: front ? 900 : oldFront ? 1100 : 900 + (n-2-i)*40, easing: oldFront ? 'ease-in-out' : SPRING });
-        if (!front) an.onfinish = an.oncancel = () => { b.style.overflow=''; b.style.height=''; }; });
-    } else if (dy > Math.min(50, dist*0.35)) {
-      const first = S.cards.shift(); S.cards.push(first); S.ci = S.cards.indexOf(S.card); if (S.ci<0) { S.ci=0; S.card=S.cards[0]; } save(); render();
-    } else {
-      pk.style.transition = fr.style.transition = `transform .55s ${SPRING}, filter .55s ease`;
-      pk.style.transform = ''; fr.style.transform = ''; fr.style.filter = '';
-      const a1=pk, a2=fr; setTimeout(() => { clr(a1); clr(a2); }, 570); } }, { passive:true });
+        let kf;
+        if (front) kf = [{ transform:`translate3d(0,${lowTop-top}px,0)` }, { transform:'none' }];          /* 2) поднимается поверх */
+        else if (oldFront) kf = [{ transform:`translate3d(0,${oldTop-top}px,0) scale(.97)`, filter:'brightness(1)' }, { transform:'none', filter:'brightness(1)' }];
+        else kf = [{ transform:`translate3d(0,${(bs[i+1]?bs[i+1].getBoundingClientRect().top:top)-top}px,0)` }, { transform:'none' }];
+        const an = b.animate(kf, { duration: 700, easing: EZ });
+        an.onfinish = an.oncancel = () => { b.style.overflow=''; b.style.height='';  }; });
+      setTimeout(() => { busy=false; }, 760);
+    }, t1);
+  }, { passive:true });
 })();
 /* Свайп вниз по открытой карте — вернуть в стопку, как в Wallet */
 (() => { let el=null, sy=0, sx=0, dy=0, drag=false;
