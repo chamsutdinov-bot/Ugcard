@@ -46,6 +46,8 @@ h1{margin:0;font-size:30px;line-height:1.1;text-wrap:balance}
 .chip.on{border-color:var(--acc2);background:#2a1219}
 .steps{display:flex;gap:6px}.steps i{flex:1;height:4px;border-radius:2px;background:var(--line)}.steps i.on{background:var(--acc)}
 .cardv{position:relative;overflow:hidden;aspect-ratio:1.586;border-radius:22px;background:var(--card);border:1px solid var(--line);padding:20px;display:flex;flex-direction:column;justify-content:space-between}
+/* Главная: обе плитки одинаково — мягкое малиновое свечение (вариант 2) */
+.tile.gymbg,.tile.tilebg{border:1px solid rgba(224,90,117,.45);box-shadow:0 0 26px -6px rgba(224,90,117,.55),inset 0 1px 0 rgba(255,255,255,.18)}
 .gymbg{background-color:#0b0b0d;background-image:linear-gradient(90deg,rgba(11,11,13,.92) 0,rgba(11,11,13,.75) 40%,rgba(11,11,13,0) 75%),var(--gbg);background-size:cover;background-position:right center}
 .cardv,.tilebg{background-color:#050506;background-image:var(--cbg);background-size:cover;background-position:right center}
 .cardv>*{position:relative}.cardv .ug{width:21%;max-width:95px;height:auto;display:block}
@@ -1563,7 +1565,7 @@ const qrSVG = (txt) => { const q = new UGQR(-1, 0); q.addData(txt); q.make(); co
 const R = {
   home: () => `
     <div style="height:20px"></div>
-    <button class="box tile gymbg" data-go="${S.card?'gym':'issue1'}" style="${S.card?'border-color:var(--acc2)':''}">${S.card?ICO.gym:ICO.lock}
+    <button class="box tile gymbg" data-go="${S.card?'gym':'issue1'}">${S.card?ICO.gym:ICO.lock}
       <div class="item" style="justify-content:space-between;align-items:flex-end;width:100%"><div><div class="t">Universal Gym</div><div class="mut">${gymSub()}</div>${S.card?'':'<div class="sm" style="color:var(--acc2);margin-top:6px">Работает после покупки карты UG</div>'}</div><span class="go">${ICO.go}</span></div></button>
     <button class="box tile tilebg" data-go="${S.card?'card':'issue1'}"><img src="${LOGOC}" alt="UG Card" style="width:150px;height:auto;display:block">
       <div class="item" style="justify-content:space-between;align-items:flex-end;width:100%"><div><div class="mut">Зарубежная карта · пополнение по СБП</div></div><span class="go">${ICO.go}</span></div></button>
@@ -1831,7 +1833,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.07-24';
+const UG_VER = '2026.12.07-25';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
