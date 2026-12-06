@@ -175,6 +175,9 @@ details summary::-webkit-details-marker{display:none}
 .td-f img{position:absolute;right:-6px;bottom:-6px;width:104px;height:104px;object-fit:cover;pointer-events:none;-webkit-mask:radial-gradient(circle at 55% 55%,#000 55%,transparent 72%);mask:radial-gradient(circle at 55% 55%,#000 55%,transparent 72%)}
 .td-grid.k-prem .td-f div{color:#f0c46a}.td-grid.k-std .td-f div{color:#8bbcff}.td-grid.k-plast .td-f div{color:#e2e3ea}
 .td-bot{position:sticky;bottom:10px;z-index:5}
+.rf-ban{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;width:100%;min-height:118px;padding:14px;border-radius:22px;border:1px solid var(--line);background:#050506 right center/cover;color:#fff;text-align:left;cursor:pointer;overflow:hidden;font:inherit}
+.rf-ban:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,5,6,.94) 0,rgba(5,5,6,.7) 50%,rgba(5,5,6,.1))}
+.rf-ban>*{position:relative}.rf-ban b{display:block;font-size:19px}.rf-ban div span{display:block;font-size:12.5px;color:#c9c9d1;margin-top:4px}
 .rf-hero{position:relative;height:190px;border-radius:24px;overflow:hidden;background:#050506 center/cover;border:1px solid var(--line)}
 .rf-hero:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(5,5,6,.95))}
 .rf-hero div{position:absolute;left:16px;right:16px;bottom:12px;z-index:1}.rf-hero b{display:block;font-size:24px}.rf-hero span{font-size:13px;color:#c9c9d1}
@@ -1665,7 +1668,8 @@ const R = {
     const hdr = `<div class="top"><span style="font-size:24px" class="mut">UG КАРТА</span></div>`;
     if (V.open == null || !S.cards[V.open]) { const n = S.cards.length; return `${hdr}
     <div class="wrow"><div class="wstack">${S.cards.map((c,i) => `<button class="${i<n-1?'wpeek':'wlast'}" data-open="${i}" aria-label="Открыть ${TAR[c.tar||'prem'].n} •••• ${c.num.slice(-4)}">${cardV(maskOf(c), c.name, c)}</button>`).join('')}</div><button class="cadd" data-act="addCard" aria-label="Выпустить новую карту"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--acc2)" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
-    <div class="note">Нажми на карту — откроются данные, баланс и операции${S.cards.length>1?'. Потяни вниз — передняя карта уйдёт назад':''}</div>`; }
+    <div class="note">Нажми на карту — откроются данные, баланс и операции${S.cards.length>1?'. Потяни вниз — передняя карта уйдёт назад':''}</div>
+    <button class="rf-ban" data-go="ref" style="background-image:url(${REFIMG.hero})"><div><b>Приведи друга — до $${Math.max(...Object.values(REFB).map(x=>x.y))}</b><span>Друг получает бонус, а ты выплату на карту</span></div><span class="go">${ICO.go}</span></button>`; }
     return `<div class="top" style="justify-content:space-between"><span style="font-size:20px">${tarCard().n}</span><button class="xb" data-act="closeCard" aria-label="Закрыть карту">✕</button></div>
     <div class="wopen">${cardV(masked(), S.card.name)}</div>
     <div class="box"><div style="font-size:20px;margin-bottom:4px">Данные карты</div>${reqHTML()}</div>
@@ -1832,7 +1836,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.07-18';
+const UG_VER = '2026.12.07-19';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
