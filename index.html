@@ -1565,8 +1565,8 @@ const R = {
     <div style="height:20px"></div>
     <button class="box tile gymbg" data-go="${S.card?'gym':'issue1'}" style="${S.card?'border-color:var(--acc2)':''}">${S.card?ICO.gym:ICO.lock}
       <div class="item" style="justify-content:space-between;align-items:flex-end;width:100%"><div><div class="t">Universal Gym</div><div class="mut">${gymSub()}</div>${S.card?'':'<div class="sm" style="color:var(--acc2);margin-top:6px">Работает после покупки карты UG</div>'}</div><span class="go">${ICO.go}</span></div></button>
-    <button class="box tile tilebg" data-go="${S.card?'card':'issue1'}"><span aria-hidden="true"></span>
-      <div class="item" style="justify-content:space-between;align-items:flex-end;width:100%"><div><img src="${LOGOC}" alt="UG Card" style="width:150px;height:auto;display:block;margin-bottom:8px"><div class="mut">Зарубежная карта · пополнение по СБП</div></div><span class="go">${ICO.go}</span></div></button>
+    <button class="box tile tilebg" data-go="${S.card?'card':'issue1'}"><img src="${LOGOC}" alt="UG Card" style="width:150px;height:auto;display:block">
+      <div class="item" style="justify-content:space-between;align-items:flex-end;width:100%"><div><div class="mut">Зарубежная карта · пополнение по СБП</div></div><span class="go">${ICO.go}</span></div></button>
 `,
 
   ref: () => { if (!S.ref) { S.ref = 'UG' + Math.random().toString(36).slice(2,7).toUpperCase(); save(); } const link = location.origin + location.pathname + '?ref=' + S.ref;
@@ -1831,7 +1831,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.07-23';
+const UG_VER = '2026.12.07-24';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
