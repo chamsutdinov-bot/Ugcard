@@ -1668,8 +1668,7 @@ const R = {
     const hdr = `<div class="top"><span style="font-size:24px" class="mut">UG КАРТА</span></div>`;
     if (V.open == null || !S.cards[V.open]) { const n = S.cards.length; return `${hdr}
     <div class="wrow"><div class="wstack">${S.cards.map((c,i) => `<button class="${i<n-1?'wpeek':'wlast'}" data-open="${i}" aria-label="Открыть ${TAR[c.tar||'prem'].n} •••• ${c.num.slice(-4)}">${cardV(maskOf(c), c.name, c)}</button>`).join('')}</div><button class="cadd" data-act="addCard" aria-label="Выпустить новую карту"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--acc2)" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
-    <div class="note">Нажми на карту — откроются данные, баланс и операции${S.cards.length>1?'. Потяни вниз — передняя карта уйдёт назад':''}</div>
-    <button class="rf-ban" data-go="ref" style="background-image:url(${REFIMG.hero})"><div><b>Приведи друга — до $${Math.max(...Object.values(REFB).map(x=>x.y))}</b><span>Друг получает бонус, а ты выплату на карту</span></div><span class="go">${ICO.go}</span></button>`; }
+        <button class="rf-ban" data-go="ref" style="background-image:url(${REFIMG.hero})"><div><b>Приведи друга — до $${Math.max(...Object.values(REFB).map(x=>x.y))}</b><span>Друг получает бонус, а ты выплату на карту</span></div><span class="go">${ICO.go}</span></button>`; }
     return `<div class="top" style="justify-content:space-between"><span style="font-size:20px">${tarCard().n}</span><button class="xb" data-act="closeCard" aria-label="Закрыть карту">✕</button></div>
     <div class="wopen">${cardV(masked(), S.card.name)}</div>
     <div class="box"><div style="font-size:20px;margin-bottom:4px">Данные карты</div>${reqHTML()}</div>
@@ -1836,7 +1835,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.07-19';
+const UG_VER = '2026.12.07-20';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
