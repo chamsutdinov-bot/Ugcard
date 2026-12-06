@@ -301,7 +301,7 @@ const R = {
     <div class="note">* в том числе отклонённые и предварительные списания.<br>Демо-цифры. Финальные тарифы — после договора с платформой карт.</div>`,
 
   issue1: () => `
-    ${top(S.card?'card':'home','<span class="mut">Шаг 1 из 4</span>')}${steps(1)}
+    ${top(S.card?'card':'home')}${steps(1)}
     <h1>Выберите карту</h1>
     ${['prem','std'].map(k => { const t = TAR[k], on = (V.tar||'prem') === k; return `<button class="tcard k-${k}${on?' on':''}" data-tar="${k}">
       <div class="tc-top"><div class="tc-txt"><div class="tc-chips"><span>Apple Pay</span><span>Google Pay</span></div><div class="tc-n">${t.n}</div><div class="tc-d">${k==='prem'?'Для всего: подписки, покупки, поездки':'Музыка, кино, ИИ, игры'}</div></div>
@@ -517,7 +517,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.07-03';
+const UG_VER = '2026.12.07-04';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
