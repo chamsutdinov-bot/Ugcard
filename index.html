@@ -311,7 +311,7 @@ const R = {
     const hdr = `<div class="top"><span style="font-size:24px" class="mut">UG КАРТА</span></div>`;
     if (V.open == null || !S.cards[V.open]) { const n = S.cards.length; return `${hdr}
     <div class="wrow"><div class="wstack">${S.cards.map((c,i) => `<button class="${i<n-1?'wpeek':'wlast'}" data-open="${i}" aria-label="Открыть ${TAR[c.tar||'prem'].n} •••• ${c.num.slice(-4)}">${cardV(maskOf(c), c.name, c)}</button>`).join('')}</div><button class="cadd" data-act="addCard" aria-label="Выпустить новую карту"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--acc2)" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
-    <div class="note">Нажми на карту — откроются данные, баланс и операции${S.cards.length>1?'. Потяни вниз — задняя карта выйдет вперёд':''}</div>`; }
+    <div class="note">Нажми на карту — откроются данные, баланс и операции${S.cards.length>1?'. Потяни вниз — передняя карта уйдёт назад':''}</div>`; }
     return `<div class="top" style="justify-content:space-between"><span style="font-size:20px">${tarCard().n}</span><button class="xb" data-act="closeCard" aria-label="Закрыть карту">✕</button></div>
     <div class="wopen">${cardV(masked(), S.card.name)}</div>
     <div class="box"><div style="font-size:20px;margin-bottom:4px">Данные карты</div>${reqHTML()}</div>
@@ -473,7 +473,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.06-08';
+const UG_VER = '2026.12.06-09';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
@@ -507,47 +507,48 @@ setInterval(checkUpdate, 30000);
 /* Запрет увеличения пальцами (iOS Safari игнорирует user-scalable) */
 ['gesturestart','gesturechange','gestureend'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive:false }));
 document.addEventListener('touchmove', e => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive:false });
-/* Перетасовка-карусель: тянешь стопку вниз — задняя карта сначала уходит вниз за передней,
-   выходит из-под неё снизу, а потом поднимается и встаёт поверх. Бывшая передняя уходит назад в стопку. */
-(() => { let busy=false, st=null, pk=null, fr=null, sy=0, sx=0, dy=0, drag=false, dist=0, H=0;
+/* Перетасовка-карусель: тянешь стопку вниз — передняя карта уходит вниз, выходит из стопки,
+   потом ныряет назад и поднимается за все карты. Следующая карта встаёт вперёд. */
+(() => { let busy=false, st=null, fr=null, nx=null, sy=0, sx=0, dy=0, drag=false, dist=0, H=0;
   const EZ = 'cubic-bezier(.4,0,.2,1)';
   const clr = el => { if (!el) return; ['transition','transform','overflow','height','zIndex','filter'].forEach(k => el.style[k]=''); };
-  const rot = () => { const first = S.cards.shift(); S.cards.push(first); S.ci = S.cards.indexOf(S.card); if (S.ci<0) { S.ci=0; S.card=S.cards[0]; } save(); render(); };
+  const rot = () => { const last = S.cards.pop(); S.cards.unshift(last); S.ci = S.cards.indexOf(S.card); if (S.ci<0) { S.ci=0; S.card=S.cards[0]; } save(); render(); };
+  const MAX = () => H*0.9;
   document.addEventListener('touchstart', e => { const w = e.target.closest('.wstack'); if (!w || e.touches.length!==1 || V.scr!=='card' || V.open!=null || S.cards.length<2 || busy) { st=null; return; }
-    st=w; pk=w.querySelector('.wpeek'); fr=w.querySelector('.wlast'); if (!pk || !fr) { st=null; return; }
+    const pk = w.querySelectorAll('.wpeek'); st=w; fr=w.querySelector('.wlast'); nx=pk[pk.length-1]; if (!fr || !nx) { st=null; return; }
     sy=e.touches[0].clientY; sx=e.touches[0].clientX; dy=0; drag=false;
-    dist = fr.getBoundingClientRect().top - pk.getBoundingClientRect().top; H = fr.offsetHeight; }, { passive:true });
+    dist = fr.getBoundingClientRect().top - nx.getBoundingClientRect().top; H = fr.offsetHeight; }, { passive:true });
   document.addEventListener('touchmove', e => { if (!st) return; const y=e.touches[0].clientY-sy, x=e.touches[0].clientX-sx;
-    if (!drag) { if (y>6 && y>Math.abs(x)) { drag=true; pk.style.height = pk.offsetHeight+'px'; pk.style.overflow='visible'; pk.style.zIndex='1'; pk.style.transition='none'; fr.style.transition='none'; }
+    if (!drag) { if (y>6 && y>Math.abs(x)) { drag=true; nx.style.height = nx.offsetHeight+'px'; nx.style.overflow='visible'; fr.style.transition='none'; nx.style.transition='none'; }
       else if (Math.abs(y)>8 || Math.abs(x)>8) { st=null; return; } else return; }
     e.preventDefault();
-    const max = dist + H*0.9, raw = Math.max(0, y*1.1); dy = raw<=max ? raw : max + (raw-max)*0.2;
-    const p = Math.min(1, dy/max);
-    pk.style.transform = `translate3d(0,${dy}px,0)`;                 /* идёт вниз ЗА передней картой */
-    fr.style.transform = `scale(${1-0.03*p})`; }, { passive:false });
-  document.addEventListener('touchend', () => { if (!st) return; const w=st; st=null; if (!drag) return; window.__noTap = Date.now();
-    const max = dist + H*0.9;
-    if (dy < H*0.3) { pk.style.transition = fr.style.transition = `transform .5s ${EZ}`; pk.style.transform=''; fr.style.transform='';
-      const a1=pk, a2=fr; setTimeout(() => { clr(a1); clr(a2); }, 520); return; }
+    const raw = Math.max(0, y*1.1); dy = raw<=MAX() ? raw : MAX() + (raw-MAX())*0.2;
+    const p = Math.min(1, dy/MAX());
+    fr.style.transform = `translate3d(0,${dy}px,0)`;                  /* передняя идёт вниз */
+    nx.style.transform = `translate3d(0,${dist*p}px,0)`; }, { passive:false });   /* следующая занимает её место */
+  document.addEventListener('touchend', () => { if (!st) return; st=null; if (!drag) return; window.__noTap = Date.now();
+    if (dy < H*0.3) { fr.style.transition = nx.style.transition = `transform .5s ${EZ}`; fr.style.transform=''; nx.style.transform='';
+      const a1=fr, a2=nx; setTimeout(() => { clr(a1); clr(a2); }, 520); return; }
     if (RM()) { rot(); return; }
     busy = true;
-    /* 1) досылаем карту вниз, пока она полностью не выйдет из-под передней */
-    const down = dist + H + 6, t1 = Math.max(180, Math.min(420, (down-dy)*2.2));
-    pk.style.transition = `transform ${t1}ms ${EZ}`; pk.style.transform = `translate3d(0,${down}px,0)`;
-    fr.style.transition = `transform ${t1}ms ${EZ}`; fr.style.transform = 'scale(.97)';
+    /* 1) передняя доезжает вниз, пока полностью не выйдет из-под следующей */
+    const down = H + 6, t1 = Math.max(180, Math.min(420, (down-dy)*2.2));
+    fr.style.transition = `transform ${t1}ms ${EZ}`; fr.style.transform = `translate3d(0,${down}px,0)`;
+    nx.style.transition = `transform ${t1}ms ${EZ}`; nx.style.transform = `translate3d(0,${dist}px,0)`;
     setTimeout(() => {
-      const oldTop = fr.getBoundingClientRect().top, lowTop = pk.getBoundingClientRect().top;
+      const lowTop = fr.getBoundingClientRect().top, nxTop = nx.getBoundingClientRect().top;
+      const slots = [...document.querySelectorAll('.wstack > button')].map(b => b.getBoundingClientRect().top);
       rot();
-      const bs = [...document.querySelectorAll('.wstack > button')], n = bs.length;
-      bs.forEach((b,i) => { const front = i===n-1, oldFront = i===n-2, top = b.getBoundingClientRect().top;
+      const bs = [...document.querySelectorAll('.wstack > button')], n = bs.length, tops = bs.map(b => b.getBoundingClientRect().top);
+      bs.forEach((b,i) => { const front = i===n-1;
         if (!front) { b.style.height=b.offsetHeight+'px'; b.style.overflow='visible'; }
-        let kf;
-        if (front) kf = [{ transform:`translate3d(0,${lowTop-top}px,0)` }, { transform:'none' }];          /* 2) поднимается поверх */
-        else if (oldFront) kf = [{ transform:`translate3d(0,${oldTop-top}px,0) scale(.97)`, filter:'brightness(1)' }, { transform:'none', filter:'brightness(1)' }];
-        else kf = [{ transform:`translate3d(0,${(bs[i+1]?bs[i+1].getBoundingClientRect().top:top)-top}px,0)` }, { transform:'none' }];
-        const an = b.animate(kf, { duration: 700, easing: EZ });
-        an.onfinish = an.oncancel = () => { b.style.overflow=''; b.style.height='';  }; });
-      setTimeout(() => { busy=false; }, 760);
+        let from;
+        if (i===0) from = lowTop;                 /* 2) бывшая передняя ныряет назад и поднимается за все карты */
+        else if (front) from = nxTop;
+        else from = tops[i-1];
+        const an = b.animate([{ transform:`translate3d(0,${from - tops[i]}px,0)` }, { transform:'none' }], { duration: i===0 ? 750 : 600, easing: EZ });
+        an.onfinish = an.oncancel = () => { b.style.overflow=''; b.style.height=''; }; });
+      setTimeout(() => { busy=false; }, 780);
     }, t1);
   }, { passive:true });
 })();
