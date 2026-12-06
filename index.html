@@ -157,9 +157,7 @@ input.fin:focus-visible{outline:none}
 .tabs2 button{border:0;background:transparent;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;padding:6px 0;border-radius:14px;cursor:pointer;min-height:48px}
 .tabs2 button.on{color:#fff;background:var(--sec)}.tabs2 button.on svg{color:var(--acc2)}
 details summary::-webkit-details-marker{display:none}
-.pl-hero{position:relative;aspect-ratio:1.586;border-radius:20px;border:1px solid var(--line);background:#050506 var(--pbg) right center/cover;overflow:hidden;margin:6px 0 14px}
-.pl-hero img{position:absolute;left:7%;top:12%;width:34%}
-.pl-hero b{position:absolute;left:7%;bottom:10%;font-style:italic;font-size:15px;color:#fff}
+.tc-img.t-plast{background:#15151a}
 .pl-tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:var(--acc2);margin-bottom:6px}
 .pl-b{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.pl-b:last-child{border:0}
 .pl-b i{flex:0 0 38px;height:38px;border-radius:12px;background:rgba(255,255,255,.06);display:grid;place-items:center;font-style:normal;font-size:18px}
@@ -239,6 +237,19 @@ const masked = () => maskOf(S.card);
 
 const PAYQ = () => `<details class="row" style="display:block"><summary style="cursor:pointer;list-style:none">Как привязать к Apple Pay и Google Pay?</summary><div class="sm mut" style="padding-top:8px;font-weight:700">Пошаговые инструкции для Apple Pay, Google Pay и оплаты в App Store:</div><div class="pl-pay"><button data-act="pay_apple">Apple Pay</button><button data-act="pay_google">Google Pay</button><button data-act="pay_store">App Store</button></div></details>`;
 const FORBQ = () => `<details class="row" style="display:block;border:0"><summary style="cursor:pointer;list-style:none">Запрещённые операции</summary><ul class="pl-x sm mut" style="font-weight:700">${['Брокеры, форекс и инвестиции','Покупка криптовалюты','Азартные игры','Взрослый контент 18+','Покупка подарочных карт','Оплата российских сервисов и магазинов РФ'].map(x=>`<li>${x}</li>`).join('')}</ul></details>`;
+const PLASTINFO = () => `
+    <div class="pl-tag" style="margin-top:6px">★ Персональное предложение · скоро</div>
+    <div class="box" style="padding:2px 16px">
+      ${[['<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--acc2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>','Срок действия до 01/2031','Дольше виртуальной (3 года)'],['<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--acc2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>','Нужен только e-mail','Для оформления карты'],['<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--acc2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>','Лучший курс на пополнение','Пополнение рублями по СБП'],['<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--acc2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 2.6 15.3 0 18M12 3c-2.6 2.7-2.6 15.3 0 18"/></svg>','Работает по всему миру','Visa, оплата в долларах'],['<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--acc2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.5h11v9h-11zM13.5 9.5h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>','Доставка','Сроки и стоимость сообщим при запуске']].map(([i,t,d])=>`<div class="pl-b"><i>${i}</i><div><div>${t}</div><div class="sm mut">${d}</div></div></div>`).join('')}
+    </div>
+    <div class="box"><div style="font-size:20px;margin-bottom:6px">Отличия карт</div>
+      <table class="pl-t"><tr><th>Возможность</th><th>Виртуальная</th><th>Пластиковая</th></tr>
+      ${[['Apple Pay / Google Pay',1,1],['Отели',1,1],['Авиабилеты',1,1],['Подписки',1,1],['Оплата в магазине без телефона',0,1]].map(([n,a,b])=>`<tr><td>${n}</td><td class="${a?'pl-y':'pl-n'}">${a?'✓':'✕'}</td><td class="${b?'pl-y':'pl-n'}">${b?'✓':'✕'}</td></tr>`).join('')}</table></div>
+    <div class="box" style="padding:4px 16px">
+      ${[['Когда я получу карту?','Пластиковая карта скоро появится. Сроки и стоимость доставки сообщим в приложении при запуске.'],['Как активировать пластиковую карту?','Когда карта придёт, активируй её в приложении UG Карта. После этого её можно пополнять по СБП и сразу пользоваться.']].map(([q,a])=>`<details class="row" style="display:block"><summary style="cursor:pointer;list-style:none">${q}</summary><div class="sm mut" style="padding-top:8px;font-weight:700">${a}</div></details>`).join('')}
+      ${PAYQ()}${FORBQ()}
+    </div>
+`;
 const R = {
   home: () => `
     <div style="height:20px"></div>
@@ -246,7 +257,6 @@ const R = {
       <div class="item" style="justify-content:space-between;align-items:flex-end;width:100%"><div><div class="t">Universal Gym</div><div class="mut">${gymSub()}</div>${S.card?'':'<div class="sm" style="color:var(--acc2);margin-top:6px">Работает после покупки карты UG</div>'}</div><span class="go">${ICO.go}</span></div></button>
     <button class="box tile tilebg" data-go="${S.card?'card':'issue1'}"><span aria-hidden="true"></span>
       <div class="item" style="justify-content:space-between;align-items:flex-end;width:100%"><div><img src="${LOGOC}" alt="UG Card" style="width:150px;height:auto;display:block;margin-bottom:8px"><div class="mut">Зарубежная карта · пополнение по СБП</div></div><span class="go">${ICO.go}</span></div></button>
-    <button class="box item" data-go="plast" style="width:100%;text-align:left;cursor:pointer"><div style="flex:1"><div class="sm" style="color:var(--acc2)">★ Персональное предложение · скоро</div><div>Пластиковая карта на особых условиях</div></div><span class="go" style="width:40px;height:40px">${ICO.go}</span></button>
     <div class="minis">
       <button class="box mini" data-go="ref"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--acc2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M19 8v6M16 11h6"/></svg><span>Пригласи друга</span></button>
       <button class="box mini" data-act="chat"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--acc2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 1 3.2 6.4L4 20l1-3.6A8 8 0 0 1 4 12z"/></svg><span>Поддержка</span></button>
@@ -264,24 +274,6 @@ const R = {
       <div class="row" style="border:0"><span class="mut">Получено бонусов</span><span>$0</span></div>
     </div>
     <div class="note">Друг выпускает карту по твоей ссылке — вы оба получаете бонус. Размер бонуса пока не задан, настроим, когда решишь.</div>`; },
-
-  plast: () => `
-    ${top('home','<span>Пластиковая карта</span>')}
-    <div class="pl-tag">★ Персональное предложение · скоро</div>
-    <div class="pl-hero"><img src="${LOGO}" alt=""><b>Premium Gold · пластик</b></div>
-    <h1 style="margin:0 0 4px">Пластиковая карта на особых условиях</h1>
-    <div class="mut" style="margin-bottom:12px">Премиальная пластиковая карта Visa — платить в магазинах за рубежом можно и без телефона</div>
-    <div class="box" style="padding:2px 16px">
-      ${[['<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--acc2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>','Срок действия до 01/2031','Дольше виртуальной (3 года)'],['<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--acc2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>','Нужен только e-mail','Для оформления карты'],['<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--acc2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>','Лучший курс на пополнение','Пополнение рублями по СБП'],['<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--acc2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 2.6 15.3 0 18M12 3c-2.6 2.7-2.6 15.3 0 18"/></svg>','Работает по всему миру','Visa, оплата в долларах'],['<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--acc2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.5h11v9h-11zM13.5 9.5h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>','Доставка','Сроки и стоимость сообщим при запуске']].map(([i,t,d])=>`<div class="pl-b"><i>${i}</i><div><div>${t}</div><div class="sm mut">${d}</div></div></div>`).join('')}
-    </div>
-    <div class="box"><div style="font-size:20px;margin-bottom:6px">Отличия карт</div>
-      <table class="pl-t"><tr><th>Возможность</th><th>Виртуальная</th><th>Пластиковая</th></tr>
-      ${[['Apple Pay / Google Pay',1,1],['Отели',1,1],['Авиабилеты',1,1],['Подписки',1,1],['Оплата в магазине без телефона',0,1]].map(([n,a,b])=>`<tr><td>${n}</td><td class="${a?'pl-y':'pl-n'}">${a?'✓':'✕'}</td><td class="${b?'pl-y':'pl-n'}">${b?'✓':'✕'}</td></tr>`).join('')}</table></div>
-    <div class="box" style="padding:4px 16px">
-      ${[['Когда я получу карту?','Пластиковая карта скоро появится. Сроки и стоимость доставки сообщим в приложении при запуске.'],['Как активировать пластиковую карту?','Когда карта придёт, активируй её в приложении UG Карта. После этого её можно пополнять по СБП и сразу пользоваться.']].map(([q,a])=>`<details class="row" style="display:block"><summary style="cursor:pointer;list-style:none">${q}</summary><div class="sm mut" style="padding-top:8px;font-weight:700">${a}</div></details>`).join('')}
-      ${PAYQ()}${FORBQ()}
-    </div>
-    <div class="bottom"><button class="btn" data-act="plastSoon">Узнать больше</button></div>`,
 
   tariffs: () => `
     ${top('home','<span>Тарифы и комиссии</span>')}
@@ -302,8 +294,13 @@ const R = {
       <div class="tc-top"><div class="tc-txt"><div class="tc-chips"><span>Apple Pay</span><span>Google Pay</span><span>USD</span></div><div class="tc-n">${t.n}</div><div class="tc-d">${t.d}</div></div>
       <div class="tc-img ${k==='std'?'t-std':'t-prem'}"><img src="${LOGO}" alt=""></div></div>
       <div class="tc-bot"><div><b>${rub(t.p)}</b><span>Стоимость выпуска</span></div><div><b>${t.rate.toFixed(2)} ₽</b><span>${k==='prem'?'Лучший курс $1':'Курс за $1'}</span></div><div><b>${t.tx?'$'+t.tx.toFixed(2):'$0'}</b><span>За операцию</span></div></div></button>`; }).join('')}
+    <button class="tcard${V.tar==='plast'?' on':''}" data-tar="plast">
+      <div class="tc-top"><div class="tc-txt"><div class="tc-chips"><span>Visa</span><span>Пластик</span><span>Скоро</span></div><div class="tc-n">Пластиковая карта</div><div class="tc-d">Платить в магазинах за рубежом можно и без телефона</div></div>
+      <div class="tc-img t-plast"><img src="${LOGO}" alt=""></div></div>
+      <div class="tc-bot"><div><b>Скоро</b><span>Стоимость выпуска</span></div><div><b>01/2031</b><span>Срок действия</span></div><div><b>При запуске</b><span>Доставка</span></div></div></button>
+    ${V.tar==='plast' ? PLASTINFO() : ''}
     <div class="box" style="padding:4px 16px"><div class="row" style="border:0"><span class="mut">Подарок</span><span class="wr">Абонемент Universal Gym</span></div></div>
-    <div class="bottom"><div class="note">Демо-цены. Настоящие — после договора с Aura</div><button class="btn" data-go="${S.kyc?'issue3':'issue2'}">Выпустить карту</button></div>`,
+    <div class="bottom"><div class="note">Демо-цены. Настоящие — после договора с Aura</div>${V.tar==='plast' ? '<button class="btn" data-act="plastSoon">Узнать больше</button>' : `<button class="btn" data-go="${S.kyc?'issue3':'issue2'}">Выпустить карту</button>`}</div>`,
 
   issue2: () => `
     ${top('issue1','<span class="mut">Шаг 2 из 4</span>')}${steps(2)}
@@ -507,7 +504,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.06-18';
+const UG_VER = '2026.12.06-19';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
