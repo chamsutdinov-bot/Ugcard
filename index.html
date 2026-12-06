@@ -473,7 +473,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.06-11';
+const UG_VER = '2026.12.06-12';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
@@ -504,6 +504,11 @@ const checkUpdate = () => {
     if (dx>90 && Math.abs(dx)>Math.abs(dy)*1.5) { if (V.scr==='card' && V.open != null) { ACT.closeCard(); return; } const b=document.querySelector('#app button.back'); if (b) go(b.dataset.go); else if (TABS.includes(V.scr)) go(V.scr==='card'?'home':'card'); } }, { passive:true });
 }
 setInterval(checkUpdate, 30000);
+/* Проверять обновление сразу при открытии и каждый раз, когда возвращаешься в приложение */
+setTimeout(checkUpdate, 1500);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(checkUpdate, 300); });
+window.addEventListener('pageshow', () => setTimeout(checkUpdate, 300));
+window.addEventListener('focus', () => setTimeout(checkUpdate, 300));
 /* Запрет увеличения пальцами (iOS Safari игнорирует user-scalable) */
 ['gesturestart','gesturechange','gestureend'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive:false }));
 document.addEventListener('touchmove', e => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive:false });
