@@ -48,7 +48,7 @@ h1{margin:0;font-size:30px;line-height:1.1;text-wrap:balance}
 .cardv{position:relative;overflow:hidden;aspect-ratio:1.586;border-radius:22px;background:var(--card);border:1px solid var(--line);padding:20px;display:flex;flex-direction:column;justify-content:space-between}
 .gymbg{background-color:#0b0b0d;background-image:linear-gradient(90deg,rgba(11,11,13,.92) 0,rgba(11,11,13,.75) 40%,rgba(11,11,13,0) 75%),var(--gbg);background-size:cover;background-position:right center}
 .cardv,.tilebg{background-color:#050506;background-image:var(--cbg);background-size:cover;background-position:right center}
-.cardv>*{position:relative}.cardv .ug{width:42%;max-width:190px;height:auto;display:block}
+.cardv>*{position:relative}.cardv .ug{width:21%;max-width:95px;height:auto;display:block}
 .cardv .num{font-size:clamp(14px,4.6vw,22px);letter-spacing:2px;font-style:normal;font-weight:700;white-space:nowrap}
 .cardv .ft{display:flex;justify-content:space-between;font-size:13px;color:var(--mut2)}
 .big{font-size:clamp(36px,11vw,46px);line-height:1.05}
@@ -95,7 +95,7 @@ input.fin:focus-visible{outline:none}
 .cardv .bal{font-size:clamp(20px,7.4vw,36px);font-style:normal;font-weight:800;line-height:1;letter-spacing:-.5px}
 .cardv .l4{font-size:13px;color:var(--mut2);margin-top:4px;font-style:normal;font-weight:700;letter-spacing:1px}
 .wpeek .cardv,.wlast .cardv,.wopen .cardv{border-color:rgba(255,255,255,.22);box-shadow:0 -14px 28px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.35)}
-@media (max-width:360px){.wrow .cardv{padding:13px}.wrow .cardv .ug{width:36%}.wrow .cardv .bal{font-size:22px}.wrow .cardv .l4{font-size:11px;margin-top:2px}.wrow .cardv .ft,.wrow .cardv .sm{font-size:11px}.wrow .cardv .chip{font-size:10px;padding:3px 7px}}
+@media (max-width:360px){.wrow .cardv{padding:13px}.wrow .cardv .ug{width:18%}.wrow .cardv .bal{font-size:22px}.wrow .cardv .l4{font-size:11px;margin-top:2px}.wrow .cardv .ft,.wrow .cardv .sm{font-size:11px}.wrow .cardv .chip{font-size:10px;padding:3px 7px}}
 .cardv{backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translateZ(0)}
 .wpeek,.wlast,.wopen{will-change:transform}
 .wlast{display:block;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer;position:relative;z-index:2}
@@ -117,7 +117,7 @@ input.fin:focus-visible{outline:none}
 .tc-n{font-size:20px;line-height:1.1}
 .tc-d{font-size:12px;color:var(--mut);margin-top:6px;line-height:1.3}
 .tc-img{flex:0 0 42%;aspect-ratio:1.586;border-radius:12px;border:1px solid var(--line);background:#050506 var(--cbg) right center/cover;padding:8px}
-.tc-img img{width:46%;display:block}
+.tc-img img{width:23%;display:block}
 .tc-bot{display:flex;gap:6px;margin-top:12px;padding:10px 12px;border-radius:14px;background:var(--sec);border:1px solid var(--sec2)}
 .tc-bot>div{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
 .tc-bot b{font-size:clamp(12px,3.6vw,15px);white-space:nowrap}
@@ -170,7 +170,8 @@ details summary::-webkit-details-marker{display:none}
 .tcard[class*=k-] .tc-d{margin-top:5px}
 .tcard[class*=k-] .tc-bot{margin-top:10px;padding:9px 12px}
 .tcard[class*=k-] .tc-img{position:absolute;right:12px;top:-22px;width:calc(48% - 12px);padding:9px;border:1px solid color-mix(in srgb,var(--k) 55%,transparent);box-shadow:0 10px 24px rgba(0,0,0,.75),0 0 26px -4px var(--k)}
-.tcard[class*=k-] .tc-img img{width:44%}
+.tcard[class*=k-] .tc-img img{width:22%}
+.tc-img .nfc{position:absolute;left:9px;top:42%;width:13%;height:auto}
 .pl-tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:var(--acc2);margin-bottom:6px}
 .pl-b{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.pl-b:last-child{border:0}
 .pl-b i{flex:0 0 38px;height:38px;border-radius:12px;background:rgba(255,255,255,.06);display:grid;place-items:center;font-style:normal;font-size:18px}
@@ -311,7 +312,7 @@ const R = {
       <div class="tc-bot"><div><b>${rub(t.p)}</b><span>Выпуск</span></div><div><b>${t.rate.toFixed(2)} ₽</b><span>Курс $1</span></div><div><b>${t.tx?'$'+t.tx.toFixed(2):'$0'}</b><span>За операцию</span></div></div></button>`; }).join('')}
     <button class="tcard k-plast${V.tar==='plast'?' on':''}" data-tar="plast">
       <div class="tc-top"><div class="tc-txt"><div class="tc-chips"><span>Visa</span><span>Пластик</span><span>Скоро</span></div><div class="tc-n">VIP</div><div class="tc-d">Платить без телефона</div></div>
-      <div class="tc-img t-plast"><img src="${LOGO}" alt=""></div></div>
+      <div class="tc-img t-plast"><img src="${LOGO}" alt=""><svg class="nfc" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-label="Бесконтактная оплата"><path d="M8.5 9a4.5 4.5 0 0 1 0 6"/><path d="M11.5 6.5a8 8 0 0 1 0 11"/><path d="M14.5 4a11.5 11.5 0 0 1 0 16"/><path d="M5.5 11.2a1.5 1.5 0 0 1 0 1.6"/></svg></div></div>
       <div class="tc-bot"><div><b>Скоро</b><span>Выпуск</span></div><div><b>01/2031</b><span>Срок</span></div><div><b>Позже</b><span>Доставка</span></div></div></button>
     ${V.tar==='plast' ? PLASTINFO() : ''}
     <div class="box" style="padding:4px 16px"><div class="row" style="border:0"><span class="mut">Подарок</span><span class="wr">Абонемент Universal Gym</span></div></div>
@@ -519,7 +520,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.07-05';
+const UG_VER = '2026.12.07-06';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
