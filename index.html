@@ -156,7 +156,7 @@ input.fin:focus-visible{outline:none}
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:5;background:linear-gradient(transparent,var(--bg) 22%);padding:18px 18px max(6px, calc(env(safe-area-inset-bottom) - 22px))}
 .dock>*{max-width:484px;margin-left:auto;margin-right:auto}
 .dock>.sbpb{display:flex;width:84%;max-width:410px}
-.tabs2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:8px;background:#0d0d10;border:1px solid var(--line);border-radius:12px;padding:2px}
+.tabs2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:8px;background:color-mix(in srgb,var(--bg) 80%,#000);border:1px solid var(--line);border-radius:12px;padding:2px}
 .tabs2 button{border:0;background:transparent;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9px;line-height:1;padding:3px 0 2px;border-radius:9px;cursor:pointer;min-height:0;gap:2px}
 .tabs2 button svg{width:14px;height:14px}
 .tabs2 button.on{color:#fff;background:var(--sec)}.tabs2 button.on svg{color:var(--acc2)}
@@ -179,6 +179,7 @@ details summary::-webkit-details-marker{display:none}
 .td-f img{position:absolute;right:-6px;bottom:-6px;width:104px;height:104px;object-fit:cover;pointer-events:none;-webkit-mask:radial-gradient(circle at 55% 55%,#000 55%,transparent 72%);mask:radial-gradient(circle at 55% 55%,#000 55%,transparent 72%)}
 .td-grid.k-prem .td-f div{color:#f0c46a}.td-grid.k-std .td-f div{color:#8bbcff}.td-grid.k-plast .td-f div{color:#e2e3ea}
 .td-bot{position:sticky;bottom:10px;z-index:5}
+.thm{display:flex;flex-wrap:wrap;gap:9px}.thc{width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.25);padding:0;cursor:pointer}.thc.sel{outline:3px solid #fff;outline-offset:2px}
 .pf-l{background:none;border-left:0;border-right:0;border-top:0;color:inherit;font:inherit;text-align:left;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
 .rf-ban{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;width:100%;min-height:118px;padding:14px;border-radius:22px;border:1px solid var(--line);background:#050506 right center/cover;color:#fff;text-align:left;cursor:pointer;overflow:hidden;font:inherit}
 .rf-ban:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,5,6,.94) 0,rgba(5,5,6,.7) 50%,rgba(5,5,6,.1))}
@@ -1563,6 +1564,14 @@ M.index = QRCode;
 })();
 return M.index; })();
 const qrSVG = (txt) => { const q = new UGQR(-1, 0); q.addData(txt); q.make(); const n = q.getModuleCount(); let r=''; for (let y=0;y<n;y++) for (let x=0;x<n;x++) if (q.isDark(y,x)) r+=`M${x+2} ${y+2}h1v1h-1z`; return `<svg viewBox="0 0 ${n+4} ${n+4}" width="220" height="220" shape-rendering="crispEdges" style="background:#fff;border-radius:14px"><path d="${r}" fill="#000"/></svg>`; };
+const THEMES = [  /* как палитра в Коране: кружки цветов; все тёмные, чтобы белый текст читался */
+  ['Чёрная',   '#0a0a0c','#141418','#232329','#1c1c22','#26262d'],
+  ['Графит',   '#16171b','#202228','#2e3038','#282a31','#32343c'],
+  ['Ночная',   '#0b1220','#131c2e','#22304a','#1a2539','#233149'],
+  ['Бордовая', '#140a0d','#1f1216','#3a2129','#2a1820','#35202a'],
+  ['Изумрудная','#0a1512','#12201c','#1f3630','#182a25','#21362f'],
+  ['Шоколад',  '#15100c','#201914','#362a20','#2a2119','#352a20'] ];
+const applyTheme = () => { const t = THEMES[S.th||0] || THEMES[0], r = document.documentElement.style; ['--bg','--card','--line','--sec','--sec2'].forEach((v,i)=>r.setProperty(v,t[i+1])); const m=document.querySelector('meta[name="theme-color"]'); if (m) m.content=t[1]; };
 const R = {
   home: () => `
     <div style="height:20px"></div>
@@ -1694,6 +1703,7 @@ const R = {
       <div class="row"><span class="mut">Карта</span><span>•••• ${S.card.num.slice(-4)}</span></div>
     </div>
     <button class="box item" data-go="gym" style="width:100%;text-align:left;cursor:pointer">${ICO.gym}<div style="flex:1"><div>Бонусы Universal Gym</div><div class="sm mut">${gymSub()}</div></div><span class="go" style="width:40px;height:40px">${ICO.go}</span></button>
+    <div class="box"><div style="font-size:18px;margin-bottom:12px">Тема</div><div class="thm">${THEMES.map((t,i)=>`<button class="thc${(S.th||0)===i?' sel':''}" data-act="setTheme" data-th="${i}" style="background:${t[1]};box-shadow:inset 0 0 0 9px ${t[2]}" aria-label="${t[0]}"></button>`).join('')}</div><div class="sm mut" style="margin-top:10px">${THEMES[S.th||0][0]}</div></div>
     <div class="box" style="padding:4px 16px">${[['data-go="tariffs"','Тарифы и комиссии'],['data-doc="Публичная оферта"','Оферта'],['data-doc="Политика конфиденциальности"','Конфиденциальность'],['data-doc="Правила пользования картой"','Правила карты']].map(([a,t],i,arr)=>`<button class="row pf-l" ${a} style="width:100%;${i===arr.length-1?'border:0;':''}"><span>${t}</span><span class="mut">›</span></button>`).join('')}</div>
     <button class="btn2" data-go="home">Выйти на главный экран</button>
     <button class="btn2" data-act="reset">Сбросить демо</button>`,
@@ -1815,6 +1825,7 @@ const ACT = {
   payHow: (k) => { const H = { apple:['APPLE PAY',['Открой карту в UG Карте и нажми «Добавить в Apple Wallet»','Или в приложении Wallet нажми «+» → «Дебетовая или кредитная карта» и введи данные карты','Подтверди карту кодом из уведомления']], google:['GOOGLE PAY',['Открой Google Кошелёк и нажми «Добавить в Кошелёк»','Выбери «Платёжная карта» и введи данные UG Карты','Подтверди карту кодом из уведомления']], store:['APP STORE',['Настройки → твоё имя → «Оплата и доставка»','Нажми «Добавить способ оплаты» → «Кредитная или дебетовая карта»','Введи данные UG Карты и адрес из раздела «Данные карты»']] }[k] || ['APPLE PAY',[]]; sheet(`<div class="lbl">${H[0]} · ДЕМО</div><ol style="margin:0;padding-left:20px;font-weight:700">${H[1].map(x=>`<li style="padding:4px 0">${x}</li>`).join('')}</ol><div class="sm mut">Заработает, когда подключим платформу карт.</div><button class="btn2" data-act="close">Понятно</button>`); },
   refQR: () => { const link = location.origin + location.pathname + '?ref=' + S.ref; sheet(`<div class="lbl">QR-КОД ТВОЕЙ ССЫЛКИ</div><div style="display:grid;place-items:center;padding:6px 0">${qrSVG(link)}</div><div class="sm mut" style="text-align:center">Друг наводит камеру — и открывает UG Карту по твоей ссылке</div><button class="btn2" data-act="close">Готово</button>`); },
   refOut: () => sheet(`<div class="lbl">ВЫВОД НА КАРТУ · ДЕМО</div><div style="font-weight:700">На балансе пока $0. Когда друзья выпустят карты, выплату можно будет вывести на твою карту UG.</div><button class="btn2" data-act="close">Понятно</button>`),
+  setTheme: () => { const b = event && event.target && event.target.closest('[data-th]'); if (!b) return; S.th = +b.dataset.th; save(); applyTheme(); render(); },
   apay: () => sheet(`<div class="lbl">APPLE PAY</div><div style="font-weight:700">Карта добавится в Wallet, когда подключим Aura. Для России нужно сменить регион iPhone.</div><button class="btn2" data-act="close">Понятно</button>`),
   reset: () => sheet(`<div style="font-size:20px">Сбросить демо?</div><div class="mut" style="font-weight:700">Удалятся карта, баланс и операции. Это только в этом браузере.</div><button class="btn" id="ok">Сбросить</button><button class="btn2" data-act="close">Отмена</button>`) || ($('ok').onclick = () => { S = fresh(); save(); V.promo=''; V.promoOk=false; close(); go('home'); }),
   close
@@ -1835,7 +1846,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.07-26';
+const UG_VER = '2026.12.07-27';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
@@ -1928,7 +1939,7 @@ document.addEventListener('touchmove', e => { if (e.touches && e.touches.length 
 })();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
 try { const s = sessionStorage.getItem('ug_scr'); if (s && R[s]) { V.scr = s; sessionStorage.removeItem('ug_scr'); } } catch(e) {}
-render();
+applyTheme(); render();
 }
 </script>
 <script>/* ===== Окно «Как установить на экран Домой» — только в Safari, пока приложение не установлено ===== */
