@@ -202,7 +202,7 @@ document.documentElement.style.setProperty('--cbg', `url(${CARDBG})`);
 document.documentElement.style.setProperty('--pbg', `url(${PREMBG})`);
 document.documentElement.style.setProperty('--sbg', `url(${typeof SUBBG!=='undefined'?SUBBG:CARDBG})`);
 document.documentElement.style.setProperty('--gbg', `url(${GYMBG})`);
-const cardV = (num, name, c = S.card) => `<div class="cardv ${c ? (c.tar==='std' ? 't-std' : 't-prem') : ''}"><div style="display:flex;justify-content:space-between"><img class="ug" src="${LOGO}" alt="UG" draggable="false"><div class="tagc">${c && c.tar==='prem' ? '' : `<span class="chip">${c && c.tar==='std' ? 'Для подписок' : 'Для всего'}</span>`}<span class="sm">USD</span></div></div>${c && c.num ? `<div class="cbal"><div class="bal">${usd(c.bal||0)}</div><div class="l4">•••• ${c.num.slice(-4)}</div></div>` : `<div class="num">${num}</div>`}<div class="ft"><span>${c && c.tar==='prem' ? 'Premium Gold' : esc(name)}</span><span>VISA</span></div></div>`;
+const cardV = (num, name, c = S.card) => `<div class="cardv ${c ? (c.tar==='std' ? 't-std' : 't-prem') : ''}"><div style="display:flex;justify-content:space-between"><img class="ug" src="${LOGO}" alt="UG" draggable="false"><div class="tagc">${c && (c.tar==='prem' || c.tar==='std') ? '' : `<span class="chip">Для всего</span>`}<span class="sm">USD</span></div></div>${c && c.num ? `<div class="cbal"><div class="bal">${usd(c.bal||0)}</div><div class="l4">•••• ${c.num.slice(-4)}</div></div>` : `<div class="num">${num}</div>`}<div class="ft"><span>${c && c.tar==='prem' ? 'Premium Gold' : c && c.tar==='std' ? 'Для подписок' : esc(name)}</span><span>VISA</span></div></div>`;
 const TAR = { std:{ n:'UG Подписки', d:'Для оплаты подписок и сервисов: музыка, кино, ИИ, игры', p:2990, base:1650, fee:0, tx:0.20, rate:94.2 }, prem:{ n:'Золотая Премиум', d:'Для всего: подписки, покупки, поездки. Лучший курс, без комиссий', p:9990, base:1650, fee:0, tx:0, rate:89.2 } };
 const tarSel = () => TAR[V.tar] || TAR.prem;
 const tarCard = () => TAR[(S.card && S.card.tar) || 'prem'];
@@ -473,7 +473,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.06-14';
+const UG_VER = '2026.12.06-15';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
