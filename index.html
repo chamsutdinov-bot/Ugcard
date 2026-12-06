@@ -202,7 +202,7 @@ document.documentElement.style.setProperty('--cbg', `url(${CARDBG})`);
 document.documentElement.style.setProperty('--pbg', `url(${PREMBG})`);
 document.documentElement.style.setProperty('--sbg', `url(${typeof SUBBG!=='undefined'?SUBBG:CARDBG})`);
 document.documentElement.style.setProperty('--gbg', `url(${GYMBG})`);
-const cardV = (num, name, c = S.card) => `<div class="cardv ${c ? (c.tar==='std' ? 't-std' : 't-prem') : ''}"><div style="display:flex;justify-content:space-between"><img class="ug" src="${LOGO}" alt="UG" draggable="false"><div class="tagc"><span class="chip">${c && c.tar==='std' ? 'Для подписок' : c && c.tar==='prem' ? 'Gold · для всего' : 'Для всего'}</span><span class="sm">USD</span></div></div>${c && c.num ? `<div class="cbal"><div class="bal">${usd(c.bal||0)}</div><div class="l4">•••• ${c.num.slice(-4)}</div></div>` : `<div class="num">${num}</div>`}<div class="ft"><span>${esc(name)}</span><span>VISA</span></div></div>`;
+const cardV = (num, name, c = S.card) => `<div class="cardv ${c ? (c.tar==='std' ? 't-std' : 't-prem') : ''}"><div style="display:flex;justify-content:space-between"><img class="ug" src="${LOGO}" alt="UG" draggable="false"><div class="tagc"><span class="chip">${c && c.tar==='std' ? 'Для подписок' : c && c.tar==='prem' ? 'Золотая Премиум' : 'Для всего'}</span><span class="sm">USD</span></div></div>${c && c.num ? `<div class="cbal"><div class="bal">${usd(c.bal||0)}</div><div class="l4">•••• ${c.num.slice(-4)}</div></div>` : `<div class="num">${num}</div>`}<div class="ft"><span>${esc(name)}</span><span>VISA</span></div></div>`;
 const TAR = { std:{ n:'UG Подписки', d:'Для оплаты подписок и сервисов: музыка, кино, ИИ, игры', p:2990, base:1650, fee:0, tx:0.20, rate:94.2 }, prem:{ n:'Золотая Премиум', d:'Для всего: подписки, покупки, поездки. Лучший курс, без комиссий', p:9990, base:1650, fee:0, tx:0, rate:89.2 } };
 const tarSel = () => TAR[V.tar] || TAR.prem;
 const tarCard = () => TAR[(S.card && S.card.tar) || 'prem'];
@@ -473,7 +473,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.06-04';
+const UG_VER = '2026.12.06-05';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
@@ -507,24 +507,46 @@ setInterval(checkUpdate, 30000);
 /* Запрет увеличения пальцами (iOS Safari игнорирует user-scalable) */
 ['gesturestart','gesturechange','gestureend'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive:false }));
 document.addEventListener('touchmove', e => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive:false });
-/* Перетасовка: тянешь стопку вниз — задняя (верхняя) карта съезжает вперёд поверх передней */
+/* Перетасовка: тянешь стопку вниз — задняя (верхняя) карта съезжает вперёд поверх передней, пружинисто */
 (() => { let st=null, pk=null, fr=null, sy=0, sx=0, dy=0, drag=false, dist=0;
-  const reset = () => { if (pk) { pk.style.transition=''; pk.style.transform=''; pk.style.overflow=''; pk.style.height=''; pk.style.zIndex=''; } };
+  const SPRING = (CSS.supports && CSS.supports('transition-timing-function','linear(0,1)'))
+    ? 'linear(0,0.009,0.035 2.1%,0.141 4.4%,0.723 12.9%,0.938 16.7%,1.017 19.4%,1.067,1.099 24.3%,1.108 26%,1.100 28%,1.078 30.4%,1.021 35.4%,0.991 40.1%,0.983 43.6%,0.984 47%,0.998 57.5%,1.001 68.1%,1)'
+    : 'cubic-bezier(.3,1.45,.5,1)';
+  const clr = el => { if (!el) return; ['transition','transform','overflow','height','zIndex','filter'].forEach(k => el.style[k]=''); };
   document.addEventListener('touchstart', e => { const w = e.target.closest('.wstack'); if (!w || e.touches.length!==1 || V.scr!=='card' || V.open!=null || S.cards.length<2) { st=null; return; }
     st=w; pk=w.querySelector('.wpeek'); fr=w.querySelector('.wlast'); if (!pk || !fr) { st=null; return; }
+    pk.getAnimations().forEach(a => a.finish()); fr.getAnimations().forEach(a => a.finish());
     sy=e.touches[0].clientY; sx=e.touches[0].clientX; dy=0; drag=false; dist = fr.getBoundingClientRect().top - pk.getBoundingClientRect().top; }, { passive:true });
   document.addEventListener('touchmove', e => { if (!st) return; const y=e.touches[0].clientY-sy, x=e.touches[0].clientX-sx;
-    if (!drag) { if (y>6 && y>Math.abs(x)) { drag=true; pk.style.height = pk.offsetHeight+'px'; pk.style.overflow='visible'; pk.style.zIndex='5'; pk.style.transition='none'; }
+    if (!drag) { if (y>6 && y>Math.abs(x)) { drag=true; pk.style.height = pk.offsetHeight+'px'; pk.style.overflow='visible'; pk.style.zIndex='5'; pk.style.transition='none'; fr.style.transition='none'; }
       else if (Math.abs(y)>8 || Math.abs(x)>8) { st=null; return; } else return; }
-    e.preventDefault(); dy=Math.max(0, Math.min(y*1.1, dist)); pk.style.transform=`translateY(${dy}px)`; }, { passive:false });
+    e.preventDefault();
+    const raw = y*1.05; dy = raw<=dist ? Math.max(0,raw) : dist + (raw-dist)*0.25;  /* резиновый упор после края */
+    const p = Math.min(1, dy/dist);
+    pk.style.transform = `translate3d(0,${dy}px,0) scale(${1+0.03*Math.sin(p*Math.PI)})`;
+    fr.style.transform = `translate3d(0,${p*10}px,0) scale(${1-0.05*p})`; fr.style.filter = `brightness(${1-0.25*p})`; }, { passive:false });
   document.addEventListener('touchend', () => { if (!st) return; st=null; if (!drag) return; window.__noTap = Date.now();
-    if (dy > Math.min(50, dist*0.35)) {
-      pk.style.transition='transform .18s ease-out'; pk.style.transform=`translateY(${dist}px)`;
-      setTimeout(() => { const first = S.cards.shift(); S.cards.push(first); S.ci = S.cards.indexOf(S.card); if (S.ci<0) { S.ci=0; S.card=S.cards[0]; } save(); render();
-        const peeks = document.querySelectorAll('.wstack .wpeek'), old = peeks[peeks.length-1], nf = document.querySelector('.wstack .wlast');
-        if (old && nf && !RM()) { const d2 = nf.getBoundingClientRect().top - old.getBoundingClientRect().top; old.animate([{ transform:`translateY(${d2}px)` }, { transform:'none' }], { duration:260, easing:EASE }); }
-      }, 190);
-    } else { pk.style.transition='transform .2s ease'; pk.style.transform=''; setTimeout(reset, 210); } }, { passive:true });
+    if (dy > Math.min(50, dist*0.35) && !RM()) {
+      /* FLIP: запоминаем, где каждая карта сейчас, перестраиваем и пружиной ведём на новые места */
+      const before = new Map(); [...document.querySelectorAll('.wstack > button')].forEach(b => { const c = S.cards[+b.dataset.open]; before.set(c, { t:b.getBoundingClientRect().top, s:b===pk?1+0.03*Math.sin(Math.min(1,dy/dist)*Math.PI):b===fr?1-0.05*Math.min(1,dy/dist):1 }); });
+      const first = S.cards.shift(); S.cards.push(first); S.ci = S.cards.indexOf(S.card); if (S.ci<0) { S.ci=0; S.card=S.cards[0]; } save(); render();
+      const bs = [...document.querySelectorAll('.wstack > button')], n = bs.length;
+      bs.forEach((b,i) => { const o = before.get(S.cards[+b.dataset.open]); if (!o) return; const d = o.t - b.getBoundingClientRect().top;
+        const front = i===n-1, oldFront = i===n-2;
+        if (!front) { b.style.height=b.offsetHeight+'px'; b.style.overflow='visible'; }
+        const kf = front
+          ? [{ transform:`translate3d(0,${d}px,0) scale(1.06)`, boxShadow:'0 24px 40px rgba(0,0,0,.6)' }, { transform:'none', boxShadow:'none' }]
+          : oldFront
+          ? [{ transform:`translate3d(0,${d}px,0) scale(.94)`, filter:'brightness(.7)' }, { transform:'none', filter:'none' }]
+          : [{ transform:`translate3d(0,${d}px,0)` }, { transform:'none' }];
+        const an = b.animate(kf, { duration: front ? 700 : 620 + (n-2-i)*40, easing: SPRING });
+        if (!front) an.onfinish = an.oncancel = () => { b.style.overflow=''; b.style.height=''; }; });
+    } else if (dy > Math.min(50, dist*0.35)) {
+      const first = S.cards.shift(); S.cards.push(first); S.ci = S.cards.indexOf(S.card); if (S.ci<0) { S.ci=0; S.card=S.cards[0]; } save(); render();
+    } else {
+      pk.style.transition = fr.style.transition = `transform .5s ${SPRING}, filter .3s ease`;
+      pk.style.transform = ''; fr.style.transform = ''; fr.style.filter = '';
+      const a1=pk, a2=fr; setTimeout(() => { clr(a1); clr(a2); }, 520); } }, { passive:true });
 })();
 /* Свайп вниз по открытой карте — вернуть в стопку, как в Wallet */
 (() => { let el=null, sy=0, sx=0, dy=0, drag=false;
