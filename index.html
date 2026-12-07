@@ -19,7 +19,7 @@
    LAYOUT: одна колонка до 520px по центру, крупные кнопки снизу, безопасные зоны iPhone */
 :root{color-scheme:dark;--bg:#0a0a0c;--card:#141418;--line:#232329;--sec:#1c1c22;--sec2:#26262d;--mut:#9799a8;--mut2:#c9cad4;--acc:#aa3a50;--acc2:#d4566e}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:#fff;touch-action:pan-x pan-y;overscroll-behavior-x:none;overscroll-behavior-y:auto}
+html,body{margin:0;background:var(--bg);color:var(--ink,#fff);touch-action:pan-x pan-y;overscroll-behavior-x:none;overscroll-behavior-y:auto}
 *{touch-action:manipulation}
 body{font:800 16px/1.4 -apple-system,"SF Pro Display",system-ui,sans-serif;font-style:italic;overflow-x:clip}
 button,input{font:inherit;color:inherit}
@@ -35,7 +35,7 @@ h1{margin:0;font-size:30px;line-height:1.1;text-wrap:balance}
 .go{width:44px;height:44px;border-radius:22px;background:var(--acc);display:grid;place-items:center;flex:none}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:0}.row span:last-child{text-align:right;white-space:nowrap}
-.btn{height:58px;border-radius:16px;border:1px solid var(--acc2);background:var(--acc);font-size:18px;width:100%;cursor:pointer}
+.btn{height:58px;border-radius:16px;border:1px solid var(--acc2);background:var(--acc);color:#fff;font-size:18px;width:100%;cursor:pointer}
 .btn2{height:54px;border-radius:16px;border:1px solid var(--sec2);background:var(--sec);font-size:16px;width:100%;cursor:pointer}
 .btn:disabled{opacity:.45}
 .btn:focus-visible,.btn2:focus-visible,.back:focus-visible,.tile:focus-visible,input:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
@@ -43,7 +43,7 @@ h1{margin:0;font-size:30px;line-height:1.1;text-wrap:balance}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .chip{height:48px;border-radius:14px;border:1px solid var(--sec2);background:var(--sec);cursor:pointer}
-.chip.on{border-color:var(--acc2);background:#2a1219}
+.chip.on{border-color:var(--acc2);background:color-mix(in srgb,var(--acc) 22%,var(--card))}
 .steps{display:flex;gap:6px}.steps i{flex:1;height:4px;border-radius:2px;background:var(--line)}.steps i.on{background:var(--acc)}
 .cardv{position:relative;overflow:hidden;aspect-ratio:1.586;border-radius:22px;background:var(--card);border:1px solid var(--line);padding:20px;display:flex;flex-direction:column;justify-content:space-between}
 /* Главная: обе плитки одинаково — мягкое малиновое свечение (вариант 2) */
@@ -61,12 +61,12 @@ input.f{width:100%;height:52px;border-radius:14px;border:1px solid var(--sec2);b
 .note{font-size:13px;color:var(--mut);text-align:center;font-weight:700}
 .tag{padding:2px 8px;border-radius:8px;background:#2a1219;border:1px solid var(--acc2);font-size:11px;white-space:nowrap}
 .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:4px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
-.tabs button{height:40px;border-radius:12px;border:0;background:transparent;cursor:pointer}.tabs button.on{background:var(--acc)}
+.tabs button{height:40px;border-radius:12px;border:0;background:transparent;cursor:pointer}.tabs button.on{background:var(--acc);color:#fff}
 .bars{height:110px;display:flex;align-items:flex-end;gap:8px}.bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;color:var(--mut)}
 .bars b{display:block;width:100%;border-radius:6px;background:#2e2e36}.bars b.on{background:var(--acc)}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:9}
 .sheet.on{display:flex}
-.sheet .in{width:100%;max-width:520px;background:#111115;border-top:1px solid var(--line);border-radius:24px 24px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column;gap:14px;animation:up .25s ease}
+.sheet .in{width:100%;max-width:520px;background:var(--card);border-top:1px solid var(--line);border-radius:24px 24px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column;gap:14px;animation:up .25s ease}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.sheet .in{animation:none}}
 .demo{align-self:center;padding:5px 10px;border-radius:10px;border:1px dashed var(--mut);font-size:12px;color:var(--mut)}
@@ -115,7 +115,7 @@ input.fin:focus-visible{outline:none}
 .tc-top{display:flex;gap:10px;align-items:flex-start}
 .tc-txt{flex:1;min-width:0}
 .tc-chips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
-.tc-chips span{font-size:10px;padding:3px 7px;border-radius:8px;background:var(--sec);border:1px solid var(--sec2);color:#d6d7de;font-style:normal;font-weight:700}
+.tc-chips span{font-size:10px;padding:3px 7px;border-radius:8px;background:var(--sec);border:1px solid var(--sec2);color:var(--mut2);font-style:normal;font-weight:700}
 .tc-n{font-size:20px;line-height:1.1}
 .tc-d{font-size:12px;color:var(--mut);margin-top:6px;line-height:1.3}
 .tc-img{flex:0 0 42%;aspect-ratio:1.586;border-radius:12px;border:1px solid var(--line);background:#050506 var(--cbg) right center/cover;padding:8px}
@@ -156,22 +156,22 @@ input.fin:focus-visible{outline:none}
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:5;background:linear-gradient(transparent,var(--bg) 22%);padding:18px 18px max(6px, calc(env(safe-area-inset-bottom) - 22px))}
 .dock>*{max-width:484px;margin-left:auto;margin-right:auto}
 .dock>.sbpb{display:flex;width:84%;max-width:410px}
-.tabs2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:8px;background:color-mix(in srgb,var(--bg) 80%,#000);border:1px solid var(--line);border-radius:12px;padding:2px}
+.tabs2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:2px}
 .tabs2 button{border:0;background:transparent;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9px;line-height:1;padding:3px 0 2px;border-radius:9px;cursor:pointer;min-height:0;gap:2px}
 .tabs2 button svg{width:14px;height:14px}
-.tabs2 button.on{color:#fff;background:var(--sec)}.tabs2 button.on svg{color:var(--acc2)}
+.tabs2 button.on{color:var(--ink,#fff);background:var(--sec)}.tabs2 button.on svg{color:var(--acc2)}
 details summary::-webkit-details-marker{display:none}
 .tcard.k-prem{--k:#e8b85a;--kt:rgba(232,184,90,.13)}.tcard.k-std{--k:#6ea8ff;--kt:rgba(80,140,255,.14)}.tcard.k-plast{--k:#c9cad3;--kt:rgba(201,202,211,.08)}
 .tcard[class*=k-]{background:linear-gradient(135deg,var(--card) 45%,var(--kt));border-color:color-mix(in srgb,var(--k) 22%,var(--line))}
 .tcard[class*=k-].on{border-color:var(--k);box-shadow:0 0 0 1px var(--k) inset,0 0 22px -6px var(--k)}
 .tcard[class*=k-] .tc-n{color:var(--k)}
 .tcard[class*=k-] .tc-bot b{color:var(--k)}
-.tcard[class*=k-] .tc-d{color:#b5b6c0}
+.tcard[class*=k-] .tc-d{color:var(--mut2)}
 .td-hero{text-align:center;padding:6px 0 4px}
 .td-hero .tc-img{position:relative;width:78%;margin:6px auto 14px;aspect-ratio:1.586;border-radius:18px;padding:14px;text-align:left;border:1px solid color-mix(in srgb,var(--k) 55%,transparent);box-shadow:0 14px 30px rgba(0,0,0,.75),0 0 34px -6px var(--k)}
 .td-hero .tc-img img{width:22%}.td-hero .nfc{position:absolute;right:14px;left:auto;top:14px;width:12%}
 .td-hero.k-prem,.td-rate.k-prem{--k:#e8b85a}.td-hero.k-std,.td-rate.k-std{--k:#6ea8ff}.td-hero.k-plast{--k:#c9cad3}
-.td-n{font-size:26px;color:var(--k)}.td-s{font-size:14px;color:#b5b6c0;margin-top:4px;padding:0 10px}
+.td-n{font-size:26px;color:var(--k)}.td-s{font-size:14px;color:var(--mut2);margin-top:4px;padding:0 10px}
 .td-rate{display:flex;justify-content:space-between;align-items:center;padding:14px 16px}.td-rate b{color:var(--k)}
 .td-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .td-f{position:relative;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:13px 12px;height:178px;overflow:hidden}
@@ -180,6 +180,14 @@ details summary::-webkit-details-marker{display:none}
 .td-grid.k-prem .td-f div{color:#f0c46a}.td-grid.k-std .td-f div{color:#8bbcff}.td-grid.k-plast .td-f div{color:#e2e3ea}
 .td-bot{position:sticky;bottom:10px;z-index:5}
 .thm{display:flex;flex-wrap:wrap;gap:9px}.thc{width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.25);padding:0;cursor:pointer}.thc.sel{outline:3px solid #fff;outline-offset:2px}
+.thc{border-color:color-mix(in srgb,var(--ink) 25%,transparent)}.thc.sel{outline-color:var(--ink)}
+.lt .tcard.k-prem,.lt .td-hero.k-prem,.lt .td-rate.k-prem{--k:#a8771f}.lt .tcard.k-std,.lt .td-hero.k-std,.lt .td-rate.k-std{--k:#2563c9}.lt .tcard.k-plast,.lt .td-hero.k-plast{--k:#5c5e69}
+.lt .td-grid.k-prem .td-f div{color:#a8771f}.lt .td-grid.k-std .td-f div{color:#2563c9}.lt .td-grid.k-plast .td-f div{color:#4a4c56}
+.lt .rf-pp{background:linear-gradient(135deg,#f6dce3,var(--card));border-color:#e6b8c4}
+.lt .rf-steps b{color:#aaa}
+.lt .tile .mut,.lt .tile .t{color:inherit}
+.tile,.rf-ban,.rf-hero,.cardv,.rf-c .tc-img i,.td-f img{color:#fff}
+.cardv,.tile,.rf-ban,.rf-hero,.tc-img{--ink:#fff;--mut:#9799a8;--mut2:#c9cad4}.tile .mut{color:#c9cad4}
 .pf-l{background:none;border-left:0;border-right:0;border-top:0;color:inherit;font:inherit;text-align:left;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
 .rf-ban{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;width:100%;min-height:118px;padding:14px;border-radius:22px;border:1px solid var(--line);background:#050506 right center/cover;color:#fff;text-align:left;cursor:pointer;overflow:hidden;font:inherit}
 .rf-ban:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,5,6,.94) 0,rgba(5,5,6,.7) 50%,rgba(5,5,6,.1))}
@@ -191,8 +199,8 @@ details summary::-webkit-details-marker{display:none}
 .rf-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .rf-c{text-align:center;min-width:0}.rf-c .tc-img{position:relative;aspect-ratio:1.586;border-radius:12px;padding:6px;background-size:cover;background-position:right center}
 .rf-c .tc-img img{width:34%;display:block}.rf-c .tc-img i{position:absolute;left:5px;right:5px;bottom:5px;font-style:normal;font-size:clamp(9px,2.6vw,11px);line-height:1.15;background:rgba(0,0,0,.65);border-radius:8px;padding:3px 2px}
-.rf-c span{display:block;font-size:12px;color:#b5b6c0;margin-top:6px}
-.rf-steps{display:flex;align-items:flex-start;justify-content:space-between;text-align:center}.rf-steps div{width:30%}.rf-steps img{width:64px;height:64px;border-radius:14px;object-fit:cover}.rf-steps span{display:block;font-size:11.5px;color:#b5b6c0;margin-top:4px}.rf-steps b{color:#55555f;padding-top:22px}
+.rf-c span{display:block;font-size:12px;color:var(--mut2);margin-top:6px}
+.rf-steps{display:flex;align-items:flex-start;justify-content:space-between;text-align:center}.rf-steps div{width:30%}.rf-steps img{width:64px;height:64px;border-radius:14px;object-fit:cover}.rf-steps span{display:block;font-size:11.5px;color:var(--mut2);margin-top:4px}.rf-steps b{color:#55555f;padding-top:22px}
 .rf-st{display:flex;margin-top:10px}.rf-st div{flex:1;text-align:center}.rf-st b{display:block;font-size:20px}.rf-st span{font-size:11px;color:var(--mut)}
 .rf-pp{background:linear-gradient(135deg,#3a1520,var(--card));border-color:#5a2533}.rf-pp small{display:inline-block;font-size:10px;background:var(--acc);border-radius:8px;padding:3px 8px}
 .rf-w{display:block;width:100%;margin-top:12px;background:#fff;color:#111;border:0;border-radius:14px;padding:12px;font:inherit;font-size:15px;cursor:pointer}
@@ -211,7 +219,7 @@ details summary::-webkit-details-marker{display:none}
 .pl-b i{flex:0 0 38px;height:38px;border-radius:12px;background:rgba(255,255,255,.06);display:grid;place-items:center;font-style:normal;font-size:18px}
 .pl-t{width:100%;border-collapse:collapse;font-size:14px}.pl-t th{font-size:12px;color:var(--mut);font-weight:700;text-align:center;padding:6px 4px}.pl-t th:first-child,.pl-t td:first-child{text-align:left}
 .pl-t td{padding:8px 4px;text-align:center;border-top:1px solid var(--line)}.pl-y{color:#4cd07d;font-weight:900}.pl-n{color:var(--mut)}
-.pl-pay{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.pl-pay button{padding:12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:#fff;font:inherit;font-weight:800}.pl-pay button:last-child{grid-column:1/-1}
+.pl-pay{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.pl-pay button{padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--sec);color:var(--ink,#fff);font:inherit;font-weight:800}.pl-pay button:last-child{grid-column:1/-1}
 .pl-x{padding:6px 0 0 0;margin:0;list-style:none}.pl-x li{padding:5px 0 5px 22px;position:relative}.pl-x li:before{content:'✕';position:absolute;left:0;color:var(--mut)}
 </style>
 </head>
@@ -1564,14 +1572,23 @@ M.index = QRCode;
 })();
 return M.index; })();
 const qrSVG = (txt) => { const q = new UGQR(-1, 0); q.addData(txt); q.make(); const n = q.getModuleCount(); let r=''; for (let y=0;y<n;y++) for (let x=0;x<n;x++) if (q.isDark(y,x)) r+=`M${x+2} ${y+2}h1v1h-1z`; return `<svg viewBox="0 0 ${n+4} ${n+4}" width="220" height="220" shape-rendering="crispEdges" style="background:#fff;border-radius:14px"><path d="${r}" fill="#000"/></svg>`; };
-const THEMES = [  /* как палитра в Коране: кружки цветов; все тёмные, чтобы белый текст читался */
-  ['Чёрная',   '#0a0a0c','#141418','#232329','#1c1c22','#26262d'],
-  ['Графит',   '#16171b','#202228','#2e3038','#282a31','#32343c'],
-  ['Ночная',   '#0b1220','#131c2e','#22304a','#1a2539','#233149'],
-  ['Бордовая', '#140a0d','#1f1216','#3a2129','#2a1820','#35202a'],
-  ['Изумрудная','#0a1512','#12201c','#1f3630','#182a25','#21362f'],
-  ['Шоколад',  '#15100c','#201914','#362a20','#2a2119','#352a20'] ];
-const applyTheme = () => { const t = THEMES[S.th||0] || THEMES[0], r = document.documentElement.style; ['--bg','--card','--line','--sec','--sec2'].forEach((v,i)=>r.setProperty(v,t[i+1])); const m=document.querySelector('meta[name="theme-color"]'); if (m) m.content=t[1]; };
+const THEMES = [  /* как палитра в Коране: кружки цветов. [имя, фон, карточки, рамки, блоки, блоки2, текст, серый, светло-серый, группа] */
+  ['Чёрная','#0a0a0c','#141418','#232329','#1c1c22','#26262d','#ffffff','#9799a8','#c9cad4','d'],
+  ['Графит','#16171b','#202228','#2e3038','#282a31','#32343c','#ffffff','#9da0ad','#cdd0d9','d'],
+  ['Ночная','#0b1220','#131c2e','#22304a','#1a2539','#233149','#ffffff','#9aa6bd','#cbd3e2','d'],
+  ['Бордовая','#140a0d','#1f1216','#3a2129','#2a1820','#35202a','#ffffff','#ad98a0','#d8c9ce','d'],
+  ['Изумрудная','#0a1512','#12201c','#1f3630','#182a25','#21362f','#ffffff','#95aca5','#c8d8d2','d'],
+  ['Шоколад','#15100c','#201914','#362a20','#2a2119','#352a20','#ffffff','#ab9d90','#d8cdc2','d'],
+  ['Сланец','#2b2e35','#363a43','#4a4f5a','#40444e','#4b505b','#ffffff','#b8bbc7','#dcdee6','m'],
+  ['Винная','#3a2a30','#47343b','#5e4650','#523d45','#5e4851','#ffffff','#c8b3bb','#e6d9de','m'],
+  ['Морская','#22393a','#2c4647','#3f5d5e','#355152','#405e5f','#ffffff','#a9c2c2','#d5e3e3','m'],
+  ['Оливковая','#3a3829','#464434','#5c5945','#514e3c','#5d5a47','#ffffff','#c0bda6','#e1dfcf','m'],
+  ['Светлая','#f2f2f5','#ffffff','#dcdce3','#ececf1','#e2e2e9','#17171b','#62646f','#3b3c45','l'],
+  ['Кремовая','#f3ecdc','#fbf7ee','#e2d8c2','#ece3cf','#e3d8c0','#1f1a12','#6d6352','#43392a','l'],
+  ['Мятная','#e3eee0','#f4f9f2','#c9dbc4','#d8e7d3','#cbdcc6','#14201a','#5b6b5f','#34433a','l'],
+  ['Небесная','#dde8f4','#f2f7fc','#c3d4e8','#d2e1f0','#c4d5e9','#121a26','#58667a','#323f52','l'],
+  ['Сепия','#e8d6b8','#f3e8d4','#d4bf9b','#e0cdaa','#d5c09c','#231a0e','#6e5c42','#47391f','l'] ];
+const applyTheme = () => { const t = THEMES[S.th||0] || THEMES[0], de = document.documentElement, r = de.style; ['--bg','--card','--line','--sec','--sec2','--ink','--mut','--mut2'].forEach((v,i)=>r.setProperty(v,t[i+1])); de.classList.toggle('lt', t[9]==='l'); r.colorScheme = t[9]==='l' ? 'light' : 'dark'; const m=document.querySelector('meta[name="theme-color"]'); if (m) m.content=t[1]; };
 const R = {
   home: () => `
     <div style="height:20px"></div>
@@ -1593,7 +1610,7 @@ const R = {
     <div class="box rf-steps"><div><img src="${REFIMG.s0}" alt=""><span>Ты делишься ссылкой</span></div><b>→</b><div><img src="${REFIMG.s1}" alt=""><span>Друг выпускает карту</span></div><b>→</b><div><img src="${REFIMG.s2}" alt=""><span>Ты получаешь выплату</span></div></div>
     <div class="box"><div class="item" style="justify-content:space-between"><div><div class="sm mut">Баланс</div><div style="font-size:26px">$0</div></div><button class="btn2" style="width:auto;padding:0 14px" data-act="refOut">Вывести на карту</button></div>
       <div class="rf-st"><div><b>0</b><span>Перешли по ссылке</span></div><div><b>0</b><span>Выпустили карту</span></div></div></div>
-    <div class="box rf-pp"><small>ДЛЯ БЛОГЕРОВ И ТРЕНЕРОВ</small><div style="font-size:18px;margin:8px 0 4px">Партнёрская программа</div><div class="sm" style="color:#c9c9d1">Зарабатывай больше: процент с пополнений приглашённых, готовые материалы и личный менеджер.</div><button class="rf-w" data-act="chat">Подключиться</button></div>
+    <div class="box rf-pp"><small>ДЛЯ БЛОГЕРОВ И ТРЕНЕРОВ</small><div style="font-size:18px;margin:8px 0 4px">Партнёрская программа</div><div class="sm" style="color:var(--mut2)">Зарабатывай больше: процент с пополнений приглашённых, готовые материалы и личный менеджер.</div><button class="rf-w" data-act="chat">Подключиться</button></div>
     <div class="box" style="padding:4px 16px">${faq.map(([q,a])=>`<details class="row" style="display:block"><summary style="cursor:pointer;list-style:none">${q}</summary><div class="sm mut" style="padding-top:8px;font-weight:700">${a}</div></details>`).join('')}</div>
     <div class="bottom rf-bot"><button class="btn" data-copy="${esc(link)}">Скопировать ссылку</button><button class="rf-qr" data-act="refQR" aria-label="QR-код ссылки"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="6" height="6" rx="1"/><rect x="14.5" y="3.5" width="6" height="6" rx="1"/><rect x="3.5" y="14.5" width="6" height="6" rx="1"/><path d="M14.5 14.5h2v2h-2zM18.5 18.5h2v2h-2zM14.5 18.5v2M18.5 14.5h2"/></svg></button></div>`; },
 
@@ -1703,7 +1720,7 @@ const R = {
       <div class="row"><span class="mut">Карта</span><span>•••• ${S.card.num.slice(-4)}</span></div>
     </div>
     <button class="box item" data-go="gym" style="width:100%;text-align:left;cursor:pointer">${ICO.gym}<div style="flex:1"><div>Бонусы Universal Gym</div><div class="sm mut">${gymSub()}</div></div><span class="go" style="width:40px;height:40px">${ICO.go}</span></button>
-    <div class="box"><div style="font-size:18px;margin-bottom:12px">Тема</div><div class="thm">${THEMES.map((t,i)=>`<button class="thc${(S.th||0)===i?' sel':''}" data-act="setTheme" data-th="${i}" style="background:${t[1]};box-shadow:inset 0 0 0 9px ${t[2]}" aria-label="${t[0]}"></button>`).join('')}</div><div class="sm mut" style="margin-top:10px">${THEMES[S.th||0][0]}</div></div>
+    <div class="box"><div style="font-size:18px;margin-bottom:12px">Тема</div>${[['d','Тёмные'],['m','Средние'],['l','Светлые']].map(([g,gn])=>`<div class="sm mut" style="margin:2px 0 8px">${gn}</div><div class="thm" style="margin-bottom:12px">${THEMES.map((t,i)=>t[9]!==g?'':`<button class="thc${(S.th||0)===i?' sel':''}" data-act="setTheme" data-th="${i}" style="background:${t[1]};box-shadow:inset 0 0 0 9px ${t[2]}" aria-label="${t[0]}"></button>`).join('')}</div>`).join('')}<div class="sm" style="margin-top:2px">Выбрано: ${THEMES[S.th||0][0]}</div></div>
     <div class="box" style="padding:4px 16px">${[['data-go="tariffs"','Тарифы и комиссии'],['data-doc="Публичная оферта"','Оферта'],['data-doc="Политика конфиденциальности"','Конфиденциальность'],['data-doc="Правила пользования картой"','Правила карты']].map(([a,t],i,arr)=>`<button class="row pf-l" ${a} style="width:100%;${i===arr.length-1?'border:0;':''}"><span>${t}</span><span class="mut">›</span></button>`).join('')}</div>
     <button class="btn2" data-go="home">Выйти на главный экран</button>
     <button class="btn2" data-act="reset">Сбросить демо</button>`,
@@ -1846,7 +1863,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.07-27';
+const UG_VER = '2026.12.07-28';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
