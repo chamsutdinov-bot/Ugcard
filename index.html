@@ -179,7 +179,7 @@ details summary::-webkit-details-marker{display:none}
 .td-f img{position:absolute;right:-6px;bottom:-6px;width:104px;height:104px;object-fit:cover;pointer-events:none;-webkit-mask:radial-gradient(circle at 55% 55%,#000 55%,transparent 72%);mask:radial-gradient(circle at 55% 55%,#000 55%,transparent 72%)}
 .td-grid.k-prem .td-f div{color:#f0c46a}.td-grid.k-std .td-f div{color:#8bbcff}.td-grid.k-plast .td-f div{color:#e2e3ea}
 .td-bot{position:sticky;bottom:10px;z-index:5}
-.thm{display:flex;flex-wrap:wrap;gap:9px}.thc{width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.25);padding:0;cursor:pointer}.thc.sel{outline:3px solid #fff;outline-offset:2px}
+.thm{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(4px,1.6vw,9px)}.thc{width:100%;max-width:44px;aspect-ratio:1;height:auto;justify-self:center;border-radius:50%;border:2px solid rgba(255,255,255,.25);padding:0;cursor:pointer}.thc.sel{outline:3px solid #fff;outline-offset:2px}
 .thw{position:relative;display:inline-block}.thd{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:12px;line-height:22px;padding:0;font-style:normal;cursor:pointer}
 .thx{height:auto;padding:7px 12px;border-radius:12px;background:var(--sec);border:1px solid var(--sec2);font-size:13px;cursor:pointer}
 .thc{border-color:color-mix(in srgb,var(--ink) 25%,transparent)}.thc.sel{outline-color:var(--ink)}
@@ -1574,29 +1574,17 @@ M.index = QRCode;
 })();
 return M.index; })();
 const qrSVG = (txt) => { const q = new UGQR(-1, 0); q.addData(txt); q.make(); const n = q.getModuleCount(); let r=''; for (let y=0;y<n;y++) for (let x=0;x<n;x++) if (q.isDark(y,x)) r+=`M${x+2} ${y+2}h1v1h-1z`; return `<svg viewBox="0 0 ${n+4} ${n+4}" width="220" height="220" shape-rendering="crispEdges" style="background:#fff;border-radius:14px"><path d="${r}" fill="#000"/></svg>`; };
-const THEMES = [  /* как палитра в Коране: кружки цветов. [имя, фон, карточки, рамки, блоки, блоки2, текст, серый, светло-серый, группа] */
+const THEMES = [  /* 8 тем, выбранных Джамалом. [имя, фон, карточки, рамки, блоки, блоки2, текст, серый, светло-серый, группа] */
   ['Чёрная','#0a0a0c','#141418','#232329','#1c1c22','#26262d','#ffffff','#9799a8','#c9cad4','d'],
   ['Графит','#16171b','#202228','#2e3038','#282a31','#32343c','#ffffff','#9da0ad','#cdd0d9','d'],
-  ['Ночная','#0b1220','#131c2e','#22304a','#1a2539','#233149','#ffffff','#9aa6bd','#cbd3e2','d'],
-  ['Бордовая','#140a0d','#1f1216','#3a2129','#2a1820','#35202a','#ffffff','#ad98a0','#d8c9ce','d'],
-  ['Изумрудная','#0a1512','#12201c','#1f3630','#182a25','#21362f','#ffffff','#95aca5','#c8d8d2','d'],
   ['Шоколад','#15100c','#201914','#362a20','#2a2119','#352a20','#ffffff','#ab9d90','#d8cdc2','d'],
   ['Сланец','#2b2e35','#363a43','#4a4f5a','#40444e','#4b505b','#ffffff','#b8bbc7','#dcdee6','m'],
-  ['Винная','#3a2a30','#47343b','#5e4650','#523d45','#5e4851','#ffffff','#c8b3bb','#e6d9de','m'],
   ['Морская','#22393a','#2c4647','#3f5d5e','#355152','#405e5f','#ffffff','#a9c2c2','#d5e3e3','m'],
-  ['Оливковая','#3a3829','#464434','#5c5945','#514e3c','#5d5a47','#ffffff','#c0bda6','#e1dfcf','m'],
   ['Светлая','#f2f2f5','#ffffff','#dcdce3','#ececf1','#e2e2e9','#17171b','#62646f','#3b3c45','l'],
-  ['Кремовая','#f3ecdc','#fbf7ee','#e2d8c2','#ece3cf','#e3d8c0','#1f1a12','#6d6352','#43392a','l'],
-  ['Мятная','#e3eee0','#f4f9f2','#c9dbc4','#d8e7d3','#cbdcc6','#14201a','#5b6b5f','#34433a','l'],
   ['Небесная','#dde8f4','#f2f7fc','#c3d4e8','#d2e1f0','#c4d5e9','#121a26','#58667a','#323f52','l'],
-  ['Сепия','#e8d6b8','#f3e8d4','#d4bf9b','#e0cdaa','#d5c09c','#231a0e','#6e5c42','#47391f','l'],
-  ['Розовая','#f6e4e8','#fdf3f5','#e8c9d1','#f0d9df','#e6c7cf','#241318','#735a61','#4a333a','l'],
-  ['Лавандовая','#ebe6f5','#f7f4fc','#d4cbe8','#e1daf0','#d3c9e7','#1b1626','#625a77','#3b334f','l'],
-  ['Персиковая','#f8e6d8','#fdf4ec','#ebcdb5','#f2dbc8','#e9cbb2','#2a1a0e','#7a6150','#4d3829','l'],
-  ['Жемчужная','#ecebe7','#f9f8f5','#d8d6cf','#e4e2dc','#d6d4cc','#1a1a17','#64635c','#3c3b35','l'],
-  ['Лимонная','#f5f1d6','#fcfaec','#e4ddb0','#ece6c3','#e2dbab','#201d08','#6b664a','#433e22','l'],
-  ['Песочная','#efe3cf','#faf3e7','#dccab0','#e7d8c0','#dac7aa','#24190c','#71634f','#463926','l'] ];
-const applyTheme = () => { const t = THEMES[S.th||0] || THEMES[0], de = document.documentElement, r = de.style; ['--bg','--card','--line','--sec','--sec2','--ink','--mut','--mut2'].forEach((v,i)=>r.setProperty(v,t[i+1])); de.classList.toggle('lt', t[9]==='l'); r.colorScheme = t[9]==='l' ? 'light' : 'dark'; const m=document.querySelector('meta[name="theme-color"]'); if (m) m.content=t[1]; };
+  ['Розовая','#f6e4e8','#fdf3f5','#e8c9d1','#f0d9df','#e6c7cf','#241318','#735a61','#4a333a','l'] ];
+const TH_OLD = [0, 1, 5, 6, 8, 10, 13, 15];  /* старые номера тем (из 21) → чтобы у тех, кто уже выбрал, тема не сбилась */
+const applyTheme = () => { if (S.thv !== 2) { const j = TH_OLD.indexOf(S.th||0); S.th = j < 0 ? 0 : j; S.thv = 2; delete S.thHide; save(); } const t = THEMES[S.th||0] || THEMES[0], de = document.documentElement, r = de.style; ['--bg','--card','--line','--sec','--sec2','--ink','--mut','--mut2'].forEach((v,i)=>r.setProperty(v,t[i+1])); de.classList.toggle('lt', t[9]==='l'); r.colorScheme = t[9]==='l' ? 'light' : 'dark'; const m=document.querySelector('meta[name="theme-color"]'); if (m) m.content=t[1]; };
 const R = {
   home: () => `
     <div style="height:20px"></div>
@@ -1728,7 +1716,7 @@ const R = {
       <div class="row"><span class="mut">Карта</span><span>•••• ${S.card.num.slice(-4)}</span></div>
     </div>
     <button class="box item" data-go="gym" style="width:100%;text-align:left;cursor:pointer">${ICO.gym}<div style="flex:1"><div>Бонусы Universal Gym</div><div class="sm mut">${gymSub()}</div></div><span class="go" style="width:40px;height:40px">${ICO.go}</span></button>
-    <div class="box"><div class="item" style="justify-content:space-between;margin-bottom:12px"><div style="font-size:18px">Тема</div><button class="thx" data-act="thEdit">${V.thEdit?'Готово':'Изменить'}</button></div>${V.thEdit?'<div class="sm mut" style="margin:-4px 0 10px">Нажми ✕, чтобы убрать цвет. Убранные можно вернуть.</div>':''}${[['d','Тёмные'],['m','Средние'],['l','Светлые']].map(([g,gn])=>{ const it = THEMES.map((t,i)=>[t,i]).filter(([t,i])=>t[9]===g && !(S.thHide||[]).includes(i)); return it.length?`<div class="sm mut" style="margin:2px 0 8px">${gn}</div><div class="thm" style="margin-bottom:12px">${it.map(([t,i])=>`<span class="thw"><button class="thc${(S.th||0)===i?' sel':''}" data-act="setTheme" data-th="${i}" style="background:${t[1]};box-shadow:inset 0 0 0 9px ${t[2]}" aria-label="${t[0]}"></button>${V.thEdit&&(S.th||0)!==i?`<button class="thd" data-act="thDel" data-th="${i}" aria-label="Убрать ${t[0]}">✕</button>`:''}</span>`).join('')}</div>`:''; }).join('')}<div class="sm" style="margin-top:2px">Выбрано: ${THEMES[S.th||0][0]}</div>${(S.thHide||[]).length?`<button class="thx" style="margin-top:10px" data-act="thBack">Вернуть убранные (${S.thHide.length})</button>`:''}</div>
+    <div class="box"><div style="font-size:18px;margin-bottom:12px">Тема</div><div class="thm">${THEMES.map((t,i)=>`<button class="thc${(S.th||0)===i?' sel':''}" data-act="setTheme" data-th="${i}" style="background:${t[1]};box-shadow:inset 0 0 0 7px ${t[2]}" aria-label="${t[0]}"></button>`).join('')}</div><div class="sm" style="margin-top:12px">Выбрано: ${THEMES[S.th||0][0]}</div></div>
     <div class="box" style="padding:4px 16px">${[['data-go="tariffs"','Тарифы и комиссии'],['data-doc="Публичная оферта"','Оферта'],['data-doc="Политика конфиденциальности"','Конфиденциальность'],['data-doc="Правила пользования картой"','Правила карты']].map(([a,t],i,arr)=>`<button class="row pf-l" ${a} style="width:100%;${i===arr.length-1?'border:0;':''}"><span>${t}</span><span class="mut">›</span></button>`).join('')}</div>
     <button class="btn2" data-go="home">Выйти на главный экран</button>
     <button class="btn2" data-act="reset">Сбросить демо</button>`,
@@ -1851,9 +1839,6 @@ const ACT = {
   refQR: () => { const link = location.origin + location.pathname + '?ref=' + S.ref; sheet(`<div class="lbl">QR-КОД ТВОЕЙ ССЫЛКИ</div><div style="display:grid;place-items:center;padding:6px 0">${qrSVG(link)}</div><div class="sm mut" style="text-align:center">Друг наводит камеру — и открывает UG Карту по твоей ссылке</div><button class="btn2" data-act="close">Готово</button>`); },
   refOut: () => sheet(`<div class="lbl">ВЫВОД НА КАРТУ · ДЕМО</div><div style="font-weight:700">На балансе пока $0. Когда друзья выпустят карты, выплату можно будет вывести на твою карту UG.</div><button class="btn2" data-act="close">Понятно</button>`),
   setTheme: () => { const b = event && event.target && event.target.closest('[data-th]'); if (!b) return; S.th = +b.dataset.th; save(); applyTheme(); render(); },
-  thEdit: () => { V.thEdit = !V.thEdit; render(); },
-  thDel: () => { const b = event && event.target && event.target.closest('[data-th]'); if (!b) return; const i = +b.dataset.th; if (i===(S.th||0)) return; S.thHide = [...new Set([...(S.thHide||[]), i])]; save(); render(); },
-  thBack: () => { S.thHide = []; save(); render(); },
   apay: () => sheet(`<div class="lbl">APPLE PAY</div><div style="font-weight:700">Карта добавится в Wallet, когда подключим Aura. Для России нужно сменить регион iPhone.</div><button class="btn2" data-act="close">Понятно</button>`),
   reset: () => sheet(`<div style="font-size:20px">Сбросить демо?</div><div class="mut" style="font-weight:700">Удалятся карта, баланс и операции. Это только в этом браузере.</div><button class="btn" id="ok">Сбросить</button><button class="btn2" data-act="close">Отмена</button>`) || ($('ok').onclick = () => { S = fresh(); save(); V.promo=''; V.promoOk=false; close(); go('home'); }),
   close
@@ -1874,7 +1859,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.07-29';
+const UG_VER = '2026.12.07-30';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
