@@ -225,7 +225,7 @@ details summary::-webkit-details-marker{display:none}
 .pl-x{padding:6px 0 0 0;margin:0;list-style:none}.pl-x li{padding:5px 0 5px 22px;position:relative}.pl-x li:before{content:'✕';position:absolute;left:0;color:var(--mut)}
 </style>
 <script>/* ===== 11.12.2026: внутри Telegram (@ugcard_bot) — на весь экран, как у «Плати по миру» ===== */
-(function(){var inTg=false;try{inTg=/tgWebApp/.test(location.hash)||sessionStorage.getItem('ug_tg')==='1';if(inTg)sessionStorage.setItem('ug_tg','1');}catch(e){}
+(function(){var inTg=false;try{inTg=/tgWebApp/.test(location.hash)||/[?&]tg=1/.test(location.search)||!!window.TelegramWebviewProxy||sessionStorage.getItem('ug_tg')==='1';if(inTg)sessionStorage.setItem('ug_tg','1');}catch(e){}
 window.UG_TG=inTg;if(!inTg)return;document.documentElement.classList.add('tg');
 var s=document.createElement('script');s.src='https://telegram.org/js/telegram-web-app.js';s.onload=function(){var w=window.Telegram&&Telegram.WebApp;if(!w)return;
 function pad(){var a=w.safeAreaInset||{},b=w.contentSafeAreaInset||{};var top=(w.isFullscreen?(a.top||0)+(b.top||0):0);document.documentElement.style.setProperty('--tgtop',top+'px');}
@@ -1872,14 +1872,14 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.11-11';
+const UG_VER = '2026.12.11-12';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
   if (busy) return;
   fetch(location.pathname + '?u=' + Date.now(), { cache: 'no-store' })
     .then(r => r.ok ? r.text() : '')
-    .then(t => { const m = t.match(/UG_VER = '([^']+)'/); if (m && m[1] !== UG_VER) { try { sessionStorage.setItem('ug_scr', V.scr); } catch(e) {} location.replace(location.pathname + '?v=' + encodeURIComponent(m[1])); } })
+    .then(t => { const m = t.match(/UG_VER = '([^']+)'/); if (m && m[1] !== UG_VER) { try { sessionStorage.setItem('ug_scr', V.scr); } catch(e) {} location.replace(location.pathname + '?v=' + encodeURIComponent(m[1]) + (window.UG_TG ? '&tg=1' : '') + location.hash); } })
     .catch(() => {});
 };
 /* Свайп назад: окно закрывается свайпом вниз или вправо, карта переворачивается обратно */
