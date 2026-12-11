@@ -1947,7 +1947,7 @@ const ACT = {
   refOut: () => sheet(`<div class="lbl">ВЫВОД НА КАРТУ · ДЕМО</div><div style="font-weight:700">На балансе пока $0. Когда друзья выпустят карты, выплату можно будет вывести на твою карту UG.</div><button class="btn2" data-act="close">Понятно</button>`),
   setTheme: () => { const b = event && event.target && event.target.closest('[data-th]'); if (!b) return; S.th = +b.dataset.th; save(); applyTheme(); render(); },
   apay: () => sheet(`<div class="lbl">APPLE PAY</div><div style="font-weight:700">Карта добавится в Wallet, когда подключим Aura. Для России нужно сменить регион iPhone.</div><button class="btn2" data-act="close">Понятно</button>`),
-  reset: () => sheet(`<div style="font-size:20px">Сбросить демо?</div><div class="mut" style="font-weight:700">Удалятся карта, баланс и операции. Это только в этом браузере.</div><button class="btn" id="ok">Сбросить</button><button class="btn2" data-act="close">Отмена</button>`) || ($('ok').onclick = () => { S = Object.assign(fresh(), { tok: S.tok, ph: S.ph, syncAt: S.syncAt }); save(); V.promo=''; V.promoOk=false; close(); go('home'); }),
+  reset: () => sheet(`<div style="font-size:20px">Сбросить демо?</div><div class="mut" style="font-weight:700">Удалятся карта, баланс и операции. Это только в этом браузере.</div><button class="btn" id="ok">Сбросить</button><button class="btn2" data-act="close">Отмена</button>`) || ($('ok').onclick = () => { const tok = S.tok; S = fresh(); save(); /* 12.12.2026: сброс = выход: карты на сервере очищаются, Telegram отвязывается, вход заново */ if (tok) { const H = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok }; (async () => { try { await fetch(API + '/api/state', { method: 'POST', headers: H, body: JSON.stringify({ data: { cards: [], ci: 0, kyc: false, bal: 0, log: [] } }) }); await fetch(API + '/api/tg/unlink', { method: 'POST', headers: H }); await fetch(API + '/api/logout', { method: 'POST', headers: H }); } catch (e) {} })(); } V.promo=''; V.promoOk=false; close(); go('home'); }),
   close
 };
 
@@ -1966,7 +1966,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.12-04';
+const UG_VER = '2026.12.12-05';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
