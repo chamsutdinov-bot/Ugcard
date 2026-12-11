@@ -1670,7 +1670,31 @@ const R = {
       ${P ? [['Когда я получу карту?','Пластиковая карта скоро появится. Сроки и стоимость доставки сообщим в приложении при запуске.'],['Как активировать пластиковую карту?','Когда карта придёт, активируй её в приложении UG Карта. После этого её можно пополнять по СБП и сразу пользоваться.']].map(([q,a])=>`<details class="row" style="display:block"><summary style="cursor:pointer;list-style:none">${q}</summary><div class="sm mut" style="padding-top:8px;font-weight:700">${a}</div></details>`).join('') : ''}
       ${PAYQ()}${FORBQ()}
     </div>
-    <div class="bottom td-bot">${P ? '<button class="btn" data-act="plastSoon">Узнать больше</button>' : `<button class="btn" data-go="${S.kyc?'issue3':'issue2'}">Выпустить за ${rub(t.p)}</button>`}</div>`; },
+    <div class="bottom td-bot">${P ? '<button class="btn" data-act="plastSoon">Узнать больше</button>' : `<button class="btn" data-go="${!S.tok?'login':S.kyc?'issue3':'issue2'}">Выпустить за ${rub(t.p)}</button>`}</div>`; },
+
+  /* 11.12.2026: вход по коду из Telegram (@ugcard_bot). В Telegram — без кода, по подписи Telegram */
+  login: () => window.UG_TG ? `
+    ${top('tdet')}
+    <h1>Вход</h1>
+    <div class="mut" style="font-weight:700">Подтверди номер телефона один раз — дальше вход будет сам.</div>
+    <div class="box item"><div class="ic">${ICO.lock||'1'}</div><div><div>Номер из Telegram</div><div class="sm mut">Нажми кнопку и выбери «Поделиться»</div></div></div>
+    ${V.err ? `<div class="sm" style="color:var(--acc2)">${esc(V.err)}</div>` : ''}
+    <div class="bottom"><button class="btn" data-act="tgContact">${V.busy ? 'Проверяем…' : 'Поделиться номером'}</button></div>` : `
+    ${top('tdet')}
+    <h1>Вход</h1>
+    <div class="mut" style="font-weight:700">Введи номер телефона — код придёт в Telegram, в бот @ugcard_bot. СМС не нужны.</div>
+    <input class="f" id="ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 999 123-45-67" value="${esc(S.ph||'')}">
+    ${V.err ? `<div class="sm" style="color:var(--acc2)">${esc(V.err)}</div>` : ''}
+    <div class="bottom"><div class="note">Код нужен один раз. Потом приложение открывается сразу.</div><button class="btn" data-act="tgStart">${V.busy ? 'Отправляем…' : 'Получить код в Telegram'}</button></div>`,
+
+  login2: () => `
+    ${top('login')}
+    <h1>Введите код</h1>
+    <div class="mut" style="font-weight:700">${V.link ? 'Открой бот, нажми «Запустить», затем «Поделиться номером» — он пришлёт 6 цифр.' : 'Отправили в Telegram, в бот @ugcard_bot.'} Номер: ${esc(S.ph||'')}</div>
+    ${V.link ? `<a class="btn2" href="${esc(V.link)}" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none;color:inherit">Открыть @ugcard_bot</a>` : ''}
+    <input class="f" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" style="text-align:center;letter-spacing:10px;font-size:24px">
+    ${V.err ? `<div class="sm" style="color:var(--acc2)">${esc(V.err)}</div>` : ''}
+    <div class="bottom"><button class="btn" data-act="tgVerify">${V.busy ? 'Проверяем…' : 'Войти'}</button><button class="btn2" data-act="tgStart">Прислать код ещё раз</button></div>`,
 
   issue2: () => `
     ${top('tdet')}
@@ -1825,7 +1849,32 @@ const render0 = () => { if ((['card','issue4','gym'].concat(TABS)).includes(V.sc
 const today = () => new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
 const sbp = (sum, then) => sheet(`<div class="lbl">ОПЛАТА ЧЕРЕЗ СБП · ДЕМО</div><div class="big">${rub(sum)}</div><div class="mut" style="font-weight:700">Здесь откроется приложение твоего банка. В демо деньги не списываются.</div><button class="btn" id="ok">Оплачено</button><button class="btn2" data-act="close">Отмена</button>`) || ($('ok').onclick = () => { close(); then(); });
 
+const API = 'https://ugcard-api.chamsutdinov.workers.dev';
+const api = async (path, data) => { const r = await fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data || {}) }); let j = {}; try { j = await r.json(); } catch (e) {} return j; };
+const afterLogin = (j) => { S.tok = j.token; if (j.user && j.user.phone) S.ph = j.user.phone; save(); V.err = ''; V.busy = false; V.link = ''; };
+const tgInit = () => { try { return (window.Telegram && Telegram.WebApp && Telegram.WebApp.initData) || ''; } catch (e) { return ''; } };
+/* В Telegram: тихий вход при открытии, если номер уже подтверждён */
+const tgAuto = async (tries) => { if (!window.UG_TG || S.tok) return; const d = tgInit(); if (!d) { if ((tries||0) < 50) setTimeout(() => tgAuto((tries||0)+1), 100); return; }
+  try { const j = await api('/api/tg/auth', { initData: d, ref: S.refBy || '' }); if (j.ok && j.token) { afterLogin(j); if (V.scr === 'login') go(S.kyc ? 'issue3' : 'issue2'); } } catch (e) {} };
 const ACT = {
+  tgStart: async () => { if (V.busy) return; const el = $('ph'); if (el) S.ph = (el.value||'').trim(); save(); V.err = '';
+    if (!/\d{10,}/.test((S.ph||'').replace(/\D/g,''))) { V.err = 'Введи номер полностью, например +7 999 123-45-67'; render(); return; }
+    V.busy = true; render();
+    try { const j = await api('/api/tg/start', { phone: S.ph, ref: S.refBy || '' }); V.busy = false;
+      if (!j.ok) { V.err = j.error || 'Не получилось. Попробуй ещё раз'; go(V.scr === 'login2' ? 'login2' : 'login'); return; }
+      V.link = j.sent ? '' : (j.link || ''); go('login2'); if (V.link) { try { window.open(V.link, '_blank'); } catch (e) {} } }
+    catch (e) { V.busy = false; V.err = 'Нет связи с сервером. Проверь интернет'; render(); } },
+  tgVerify: async () => { if (V.busy) return; const code = (($('code')||{}).value||'').replace(/\D/g,''); V.err = '';
+    if (code.length !== 6) { V.err = 'Введи 6 цифр из Telegram'; render(); return; }
+    V.busy = true; render();
+    try { const j = await api('/api/tg/verify', { phone: S.ph, code }); V.busy = false;
+      if (j.ok && j.token) { afterLogin(j); go(S.kyc ? 'issue3' : 'issue2'); } else { V.err = j.error || 'Неверный код'; render(); } }
+    catch (e) { V.busy = false; V.err = 'Нет связи с сервером. Проверь интернет'; render(); } },
+  tgContact: () => { const w = window.Telegram && Telegram.WebApp; if (!w || !w.requestContact) { V.err = 'Обнови Telegram, чтобы подтвердить номер'; render(); return; }
+    V.err = ''; w.requestContact(async (ok) => { if (!ok) { V.err = 'Без номера карту не выпустить. Нажми ещё раз и выбери «Поделиться»'; render(); return; }
+      V.busy = true; render();
+      for (let i = 0; i < 10; i++) { await new Promise(r => setTimeout(r, 1200)); try { const j = await api('/api/tg/auth', { initData: tgInit(), ref: S.refBy || '' }); if (j.ok && j.token) { afterLogin(j); go(S.kyc ? 'issue3' : 'issue2'); return; } } catch (e) {} }
+      V.busy = false; V.err = 'Не получилось подтвердить номер. Попробуй ещё раз'; render(); }); },
   kyc: () => { S.kyc = true; save(); go('issue3'); },
   promo: () => { V.promo = ($('promo').value||'').trim().toUpperCase(); V.promoOk = V.promo === CFG.promo; render(); },
   closeCard: () => closeCard(),
@@ -1879,7 +1928,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.11-13';
+const UG_VER = '2026.12.11-14';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
@@ -1973,7 +2022,7 @@ document.addEventListener('touchmove', e => { if (e.touches && e.touches.length 
 })();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
 try { const s = sessionStorage.getItem('ug_scr'); if (s && R[s]) { V.scr = s; sessionStorage.removeItem('ug_scr'); } } catch(e) {}
-applyTheme(); render();
+applyTheme(); render(); tgAuto(0);
 }
 </script>
 <script>/* ===== Окно «Как установить на экран Домой» — только в Safari, пока приложение не установлено ===== */
