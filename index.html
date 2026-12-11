@@ -270,7 +270,7 @@ const fresh = () => ({ card:null, cards:[], ci:0, kyc:false, bal:0, log:[] });
 let S; try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch(e) { S = fresh(); }
 if (!Array.isArray(S.cards)) { S.cards = S.card ? [Object.assign(S.card, { bal: S.card.bal != null ? S.card.bal : (S.bal||0) })] : []; S.ci = 0; }
 S.ci = Math.min(S.ci||0, Math.max(0, S.cards.length-1)); S.card = S.cards[S.ci] || null;
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} if (window.__ugPush) window.__ugPush(); };
 let V = { scr:'home', amt:50, promo:'', promoOk:false, per:'week', shown:false };
 const $ = id => document.getElementById(id);
 const rub = n => Math.round(n).toLocaleString('ru-RU') + ' ₽';
@@ -1853,7 +1853,31 @@ const sbp = (sum, then) => sheet(`<div class="lbl">ОПЛАТА ЧЕРЕЗ СБ�
 
 const API = 'https://ugcard-api.chamsutdinov.workers.dev';
 const api = async (path, data) => { const r = await fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data || {}) }); let j = {}; try { j = await r.json(); } catch (e) {} return j; };
-const afterLogin = (j) => { S.tok = j.token; delete S.lg; if (j.user && j.user.phone) S.ph = j.user.phone; save(); V.err = ''; V.busy = false; V.link = ''; };
+const afterLogin = (j) => { S.tok = j.token; delete S.lg; delete S.syncAt; if (j.user && j.user.phone) S.ph = j.user.phone; save(); V.err = ''; V.busy = false; V.link = ''; pullState(); };
+/* 12.12.2026: карты, баланс и операции — общие для Telegram, Safari и экрана «Домой» (хранятся на сервере за аккаунтом) */
+const SYNC = ['cards','ci','kyc','bal','log','ref'];
+const rawSave = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
+const pick = () => { const d = {}; SYNC.forEach(k => { if (S[k] !== undefined) d[k] = S[k]; }); return d; };
+const applyData = (d) => { SYNC.forEach(k => { if (d[k] !== undefined) S[k] = d[k]; }); if (!Array.isArray(S.cards)) S.cards = []; if (!Array.isArray(S.log)) S.log = []; S.ci = Math.min(S.ci||0, Math.max(0, S.cards.length-1)); S.card = S.cards[S.ci] || null; };
+let pushT = null, pulling = false;
+const pushState = async () => { if (!S.tok) return; try { const r = await fetch(API + '/api/state', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + S.tok }, body: JSON.stringify({ data: pick() }) });
+  if (r.status === 401) { delete S.tok; rawSave(); return; } const j = await r.json(); if (j.ok) { S.syncAt = j.updated_at; S.dirty = 0; rawSave(); } } catch (e) {} };
+window.__ugPush = () => { if (!S.tok || pulling) return; S.dirty = 1; rawSave(); clearTimeout(pushT); pushT = setTimeout(pushState, 700); };
+const pullState = async () => { if (!S.tok || pulling) return; pulling = true;
+  try { const r = await fetch(API + '/api/state', { headers: { 'Authorization': 'Bearer ' + S.tok } });
+    if (r.status === 401) { delete S.tok; rawSave(); pulling = false; return; }
+    const j = await r.json(); pulling = false; if (!j.ok) return;
+    if (!j.data) { if (S.cards.length || (S.log||[]).length || S.dirty) pushState(); else { S.syncAt = j.updated_at; rawSave(); } return; }
+    if (!S.syncAt || S.dirty) { /* первый вход на этом устройстве или есть неотправленные изменения — объединяем, ничего не теряем */
+      const d = j.data, nums = new Set((d.cards||[]).map(c => c.num)), keys = new Set((d.log||[]).map(x => x.ts + x.t));
+      const m = { cards: (d.cards||[]).concat(S.cards.filter(c => !nums.has(c.num))), log: (d.log||[]).concat((S.log||[]).filter(x => !keys.has(x.ts + x.t))).sort((a,b) => (a.ts||0)-(b.ts||0)),
+        ci: d.ci||0, kyc: !!(d.kyc || S.kyc), bal: d.bal != null ? d.bal : S.bal, ref: d.ref || S.ref };
+      applyData(m); rawSave(); pushState(); }
+    else if (j.updated_at > S.syncAt) { applyData(j.data); S.syncAt = j.updated_at; rawSave(); }
+    else return;
+    const a = document.activeElement; if (!(a && /INPUT|TEXTAREA/.test(a.tagName))) render(); }
+  catch (e) { pulling = false; } };
+document.addEventListener('visibilitychange', () => { if (!document.hidden) pullState(); });
 const tgInit = () => { try { return (window.Telegram && Telegram.WebApp && Telegram.WebApp.initData) || ''; } catch (e) { return ''; } };
 /* Вход без кода: пока открыт экран «Подтверди в Telegram», каждые 2 с спрашиваем сервер, подтвердил ли клиент */
 let pollBusy = false;
@@ -1923,7 +1947,7 @@ const ACT = {
   refOut: () => sheet(`<div class="lbl">ВЫВОД НА КАРТУ · ДЕМО</div><div style="font-weight:700">На балансе пока $0. Когда друзья выпустят карты, выплату можно будет вывести на твою карту UG.</div><button class="btn2" data-act="close">Понятно</button>`),
   setTheme: () => { const b = event && event.target && event.target.closest('[data-th]'); if (!b) return; S.th = +b.dataset.th; save(); applyTheme(); render(); },
   apay: () => sheet(`<div class="lbl">APPLE PAY</div><div style="font-weight:700">Карта добавится в Wallet, когда подключим Aura. Для России нужно сменить регион iPhone.</div><button class="btn2" data-act="close">Понятно</button>`),
-  reset: () => sheet(`<div style="font-size:20px">Сбросить демо?</div><div class="mut" style="font-weight:700">Удалятся карта, баланс и операции. Это только в этом браузере.</div><button class="btn" id="ok">Сбросить</button><button class="btn2" data-act="close">Отмена</button>`) || ($('ok').onclick = () => { S = fresh(); save(); V.promo=''; V.promoOk=false; close(); go('home'); }),
+  reset: () => sheet(`<div style="font-size:20px">Сбросить демо?</div><div class="mut" style="font-weight:700">Удалятся карта, баланс и операции. Это только в этом браузере.</div><button class="btn" id="ok">Сбросить</button><button class="btn2" data-act="close">Отмена</button>`) || ($('ok').onclick = () => { S = Object.assign(fresh(), { tok: S.tok, ph: S.ph, syncAt: S.syncAt }); save(); V.promo=''; V.promoOk=false; close(); go('home'); }),
   close
 };
 
@@ -1942,7 +1966,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.12-02';
+const UG_VER = '2026.12.12-03';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
@@ -2036,7 +2060,7 @@ document.addEventListener('touchmove', e => { if (e.touches && e.touches.length 
 })();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
 try { const s = sessionStorage.getItem('ug_scr'); if (s && R[s]) { V.scr = s; sessionStorage.removeItem('ug_scr'); } } catch(e) {}
-applyTheme(); render(); tgAuto(0);
+applyTheme(); render(); tgAuto(0); pullState();
 /* 12.12.2026: вход по кнопке «Вернуться в UG Карту» из бота (?login=…): где бы ни открылась UG Карта — клиент уже вошёл */
 (async () => { let t = ''; try { const q = new URLSearchParams(location.search); t = q.get('login') || ''; if (q.get('go') === 'issue1') V.after = 'issue1'; } catch (e) {} if (!/^[a-f0-9]{32}$/.test(t)) return;
   try { history.replaceState(null, '', location.pathname); } catch (e) {}
