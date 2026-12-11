@@ -1856,6 +1856,8 @@ const api = async (path, data) => { const r = await fetch(API + path, { method: 
 const afterLogin = (j) => { S.tok = j.token; delete S.lg; delete S.syncAt; if (j.user && j.user.phone) S.ph = j.user.phone; save(); V.err = ''; V.busy = false; V.link = ''; pullState(); };
 /* 12.12.2026: карты, баланс и операции — общие для Telegram, Safari и экрана «Домой» (хранятся на сервере за аккаунтом) */
 const SYNC = ['cards','ci','kyc','bal','log','ref'];
+/* 12.12.2026: после входа (возврат из Telegram) — на экран с картами; новому клиенту — на главный */
+const goWallet = async () => { try { await pullState(); } catch (e) {} go(S.card ? 'card' : 'home'); };
 const rawSave = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
 const pick = () => { const d = {}; SYNC.forEach(k => { if (S[k] !== undefined) d[k] = S[k]; }); return d; };
 const applyData = (d) => { SYNC.forEach(k => { if (d[k] !== undefined) S[k] = d[k]; }); if (!Array.isArray(S.cards)) S.cards = []; if (!Array.isArray(S.log)) S.log = []; S.ci = Math.min(S.ci||0, Math.max(0, S.cards.length-1)); S.card = S.cards[S.ci] || null; };
@@ -1863,7 +1865,9 @@ let pushT = null, pulling = false;
 const pushState = async () => { if (!S.tok) return; try { const r = await fetch(API + '/api/state', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + S.tok }, body: JSON.stringify({ data: pick() }) });
   if (r.status === 401) { delete S.tok; rawSave(); return; } const j = await r.json(); if (j.ok) { S.syncAt = j.updated_at; S.dirty = 0; rawSave(); } } catch (e) {} };
 window.__ugPush = () => { if (!S.tok || pulling) return; S.dirty = 1; rawSave(); clearTimeout(pushT); pushT = setTimeout(pushState, 700); };
-const pullState = async () => { if (!S.tok || pulling) return; pulling = true;
+let pullP = null;
+const pullState = () => pullP || (pullP = pullOnce().finally(() => { pullP = null; }));
+const pullOnce = async () => { if (!S.tok || pulling) return; pulling = true;
   try { const r = await fetch(API + '/api/state', { headers: { 'Authorization': 'Bearer ' + S.tok } });
     if (r.status === 401) { delete S.tok; rawSave(); pulling = false; return; }
     const j = await r.json(); pulling = false; if (!j.ok) return;
@@ -1885,14 +1889,14 @@ const pollLogin = async () => { if (V.scr !== 'login2' || S.tok || pollBusy || !
   if (Date.now() - (S.lg.t||0) > 10*60000) { V.err = 'Запрос устарел — нажми «Отправить запрос ещё раз»'; delete S.lg.poll; save(); render(); return; }
   pollBusy = true;
   try { const r = await fetch(API + '/api/tg/poll', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: S.ph, poll: S.lg.poll }) }); const j = await r.json().catch(() => ({}));
-    if (j.ok && j.token) { afterLogin(j); go('issue1'); } /* 12.12.2026: после возврата из Telegram — сразу экран выбора карты */
+    if (j.ok && j.token) { afterLogin(j); goWallet(); }
     else if (r.status === 410) { V.err = j.error || 'Запрос устарел — нажми «Отправить запрос ещё раз»'; if (S.lg) delete S.lg.poll; save(); render(); } }
   catch (e) {} pollBusy = false; };
 setInterval(pollLogin, 2000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) pollLogin(); });
 /* В Telegram: тихий вход при открытии, если номер уже подтверждён */
 const tgAuto = async (tries) => { if (!window.UG_TG || S.tok) return; const d = tgInit(); if (!d) { if ((tries||0) < 50) setTimeout(() => tgAuto((tries||0)+1), 100); return; }
-  try { const j = await api('/api/tg/auth', { initData: d, ref: S.refBy || '' }); if (j.ok && j.token) { afterLogin(j); if (V.scr === 'login') go(S.kyc ? 'issue3' : 'issue2'); else if (V.after) { go(V.after); V.after = ''; } } } catch (e) {} };
+  try { const j = await api('/api/tg/auth', { initData: d, ref: S.refBy || '' }); if (j.ok && j.token) { afterLogin(j); if (V.scr === 'login') go(S.kyc ? 'issue3' : 'issue2'); else if (V.after) { V.after = ''; goWallet(); } } } catch (e) {} };
 const ACT = {
   tgStart: async () => { if (V.busy) return; const el = $('ph'); if (el) S.ph = (el.value||'').trim(); save(); V.err = '';
     if (!/\d{10,}/.test((S.ph||'').replace(/\D/g,''))) { V.err = 'Введи номер полностью, например +7 999 123-45-67'; render(); return; }
@@ -1906,7 +1910,7 @@ const ACT = {
     if (code.length !== 6) { V.err = 'Введи 6 цифр из Telegram'; render(); return; }
     V.busy = true; render();
     try { const j = await api('/api/tg/verify', { phone: S.ph, code }); V.busy = false;
-      if (j.ok && j.token) { afterLogin(j); go('issue1'); } else { V.err = j.error || 'Неверный код'; render(); } }
+      if (j.ok && j.token) { afterLogin(j); goWallet(); } else { V.err = j.error || 'Неверный код'; render(); } }
     catch (e) { V.busy = false; V.err = 'Нет связи с сервером. Проверь интернет'; render(); } },
   tgContact: () => { const w = window.Telegram && Telegram.WebApp; if (!w || !w.requestContact) { V.err = 'Обнови Telegram, чтобы подтвердить номер'; render(); return; }
     V.err = ''; w.requestContact(async (ok) => { if (!ok) { V.err = 'Без номера карту не выпустить. Нажми ещё раз и выбери «Поделиться»'; render(); return; }
@@ -1966,7 +1970,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.12-05';
+const UG_VER = '2026.12.12-07';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
@@ -2060,11 +2064,14 @@ document.addEventListener('touchmove', e => { if (e.touches && e.touches.length 
 })();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
 try { const s = sessionStorage.getItem('ug_scr'); if (s && R[s]) { V.scr = s; sessionStorage.removeItem('ug_scr'); } } catch(e) {}
-applyTheme(); render(); tgAuto(0); pullState();
+applyTheme(); render();
+/* 12.12.2026: кнопка «Открыть UG Карту» в боте (t.me/ugcard_bot?startapp=wallet) — сразу на экран с картами */
+try { if (/tgWebAppStartParam=wallet/.test(location.href)) { if (S.tok) goWallet(); else V.after = 'wallet'; } } catch (e) {}
+tgAuto(0); pullState();
 /* 12.12.2026: вход по кнопке «Вернуться в UG Карту» из бота (?login=…): где бы ни открылась UG Карта — клиент уже вошёл */
-(async () => { let t = ''; try { const q = new URLSearchParams(location.search); t = q.get('login') || ''; if (q.get('go') === 'issue1') V.after = 'issue1'; } catch (e) {} if (!/^[a-f0-9]{32}$/.test(t)) return;
+(async () => { let t = ''; try { const q = new URLSearchParams(location.search); t = q.get('login') || ''; if (q.get('go')) V.after = 'wallet'; } catch (e) {} if (!/^[a-f0-9]{32}$/.test(t)) return;
   try { history.replaceState(null, '', location.pathname); } catch (e) {}
-  try { const j = await api('/api/tg/claim', { t }); if (j.ok && j.token) { afterLogin(j); go(V.tar ? (S.kyc ? 'issue3' : 'issue2') : 'issue1'); } } catch (e) {} })();
+  try { const j = await api('/api/tg/claim', { t }); if (j.ok && j.token) { afterLogin(j); V.after = ''; goWallet(); } } catch (e) {} })();
 }
 </script>
 <script>/* ===== Окно «Как установить на экран Домой» — только в Safari, пока приложение не установлено ===== */
