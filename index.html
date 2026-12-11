@@ -1861,7 +1861,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.11-03';
+const UG_VER = '2026.12.11-04';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
@@ -1929,15 +1929,14 @@ document.addEventListener('touchmove', e => { if (e.touches && e.touches.length 
       rot();
       const bs = [...document.querySelectorAll('.wstack > button')], n = bs.length, tops = bs.map(b => b.getBoundingClientRect().top);
       bs.forEach((b,i) => { const front = i===n-1;
-        if (!front && i!==0) { b.style.height=b.offsetHeight+'px'; b.style.overflow='visible'; }
+        if (!front) { b.style.height=b.offsetHeight+'px'; b.style.overflow='visible'; }
         let from;
         if (i===0) from = lowTop;                 /* 2) бывшая передняя ныряет назад и поднимается за все карты */
         else if (front) from = nxTop;
         else from = tops[i-1];
-        if (i===0) b.style.zIndex = '2';          /* 11.12.2026: поднимается полоской поверх других полосок (под передней картой) — видна весь путь, наверху нет пустого места */
-        const an = b.animate([{ transform:`translate3d(0,${from - tops[i]}px,0)` }, { transform:'none' }], i===0 ? { duration: 750, easing: EZ } : { duration: 600, delay: 250, fill: 'backwards', easing: EZ }); /* 11.12.2026: остальные ждут 250 мс — верхняя полоска не пустеет */
-        an.onfinish = an.oncancel = () => { b.style.overflow=''; b.style.height=''; b.style.zIndex=''; }; });
-      setTimeout(() => { busy=false; }, 880);
+        const an = b.animate([{ transform:`translate3d(0,${from - tops[i]}px,0)` }, { transform:'none' }], { duration: i===0 ? 750 : 600, easing: EZ });
+        an.onfinish = an.oncancel = () => { b.style.overflow=''; b.style.height=''; }; });
+      setTimeout(() => { busy=false; }, 780);
     }, t1);
   }, { passive:true });
 })();
