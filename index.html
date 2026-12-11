@@ -1885,7 +1885,7 @@ const pollLogin = async () => { if (V.scr !== 'login2' || S.tok || pollBusy || !
   if (Date.now() - (S.lg.t||0) > 10*60000) { V.err = 'Запрос устарел — нажми «Отправить запрос ещё раз»'; delete S.lg.poll; save(); render(); return; }
   pollBusy = true;
   try { const r = await fetch(API + '/api/tg/poll', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: S.ph, poll: S.lg.poll }) }); const j = await r.json().catch(() => ({}));
-    if (j.ok && j.token) { afterLogin(j); go(S.kyc ? 'issue3' : 'issue2'); }
+    if (j.ok && j.token) { afterLogin(j); go('issue1'); } /* 12.12.2026: после возврата из Telegram — сразу экран выбора карты */
     else if (r.status === 410) { V.err = j.error || 'Запрос устарел — нажми «Отправить запрос ещё раз»'; if (S.lg) delete S.lg.poll; save(); render(); } }
   catch (e) {} pollBusy = false; };
 setInterval(pollLogin, 2000);
@@ -1906,7 +1906,7 @@ const ACT = {
     if (code.length !== 6) { V.err = 'Введи 6 цифр из Telegram'; render(); return; }
     V.busy = true; render();
     try { const j = await api('/api/tg/verify', { phone: S.ph, code }); V.busy = false;
-      if (j.ok && j.token) { afterLogin(j); go(S.kyc ? 'issue3' : 'issue2'); } else { V.err = j.error || 'Неверный код'; render(); } }
+      if (j.ok && j.token) { afterLogin(j); go('issue1'); } else { V.err = j.error || 'Неверный код'; render(); } }
     catch (e) { V.busy = false; V.err = 'Нет связи с сервером. Проверь интернет'; render(); } },
   tgContact: () => { const w = window.Telegram && Telegram.WebApp; if (!w || !w.requestContact) { V.err = 'Обнови Telegram, чтобы подтвердить номер'; render(); return; }
     V.err = ''; w.requestContact(async (ok) => { if (!ok) { V.err = 'Без номера карту не выпустить. Нажми ещё раз и выбери «Поделиться»'; render(); return; }
@@ -1966,7 +1966,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.12-03';
+const UG_VER = '2026.12.12-04';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
