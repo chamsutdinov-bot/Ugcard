@@ -1634,7 +1634,7 @@ const R = {
     <button class="tcard k-plast${V.tar==='plast'?' on':''}" data-tar="plast">
       <div class="tc-top"><div class="tc-txt"><div class="tc-chips"><span>Visa</span><span>Пластик</span><span>Скоро</span></div><div class="tc-n">VIP</div><div class="tc-d">Платить без телефона</div></div>
       <div class="tc-img t-plast"><img src="${LOGOC}" alt=""><svg class="nfc" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-label="Бесконтактная оплата"><path d="M8.5 9a4.5 4.5 0 0 1 0 6"/><path d="M11.5 6.5a8 8 0 0 1 0 11"/><path d="M14.5 4a11.5 11.5 0 0 1 0 16"/><path d="M5.5 11.2a1.5 1.5 0 0 1 0 1.6"/></svg></div></div>
-      <div class="tc-bot"><div><b>${rub(TAR.plast.p)}</b><span>Выпуск</span></div><div><b>${TAR.plast.rate.toFixed(2)} ₽</b><span>Курс $1</span></div><div><b>Позже</b><span>Доставка</span></div></div></button>
+      <div class="tc-bot"><div><b>${rub(TAR.plast.p)}</b><span>Выпуск</span></div><div><b>${TAR.plast.rate.toFixed(2)} ₽</b><span>Курс $1</span></div><div><b>Есть</b><span>Доставка</span></div></div></button>
     <div class="note" style="margin-top:14px">Нажми на карту — откроются условия и возможности.<br>Демо-цены. Настоящие — после договора с Aura</div>`,
 
   tdet: () => {
@@ -1861,7 +1861,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.11-09';
+const UG_VER = '2026.12.11-10';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
