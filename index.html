@@ -1688,7 +1688,7 @@ const R = {
     <div class="bottom"><button class="btn" data-act="tgStart">${V.busy ? 'Отправляем…' : 'Получить вход в Telegram'}</button><button class="btn2" data-act="byTg">Войти через Telegram</button></div>` : `<div class="mut" style="font-weight:700">Вход по аккаунту Telegram — как в боте @ugcard_bot. Номер и пароль не нужны.</div>
     <button class="btn" data-act="tgLogin" style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:6px"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M21.4 4.2 2.9 11.3c-1.3.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.5-1.4zM9.6 14.1l8.7-5.5c.4-.3.8-.1.5.2l-7.4 6.7-.3 3.2-1.5-4.6z"/></svg>${V.busy ? 'Входим…' : 'Войти через Telegram'}</button>
     ${V.err ? `<div class="sm" style="color:var(--acc2);text-align:center">${esc(V.err)}</div>` : ''}
-    <div class="bottom"><div class="note">Нажми кнопку и подтверди вход в Telegram. Карты те же, что в боте.</div><button class="btn2" data-act="byPhone">Войти по номеру телефона</button></div>`}`,
+    <div class="bottom"><div class="note">Нажми кнопку и подтверди вход в Telegram. Карты те же, что в боте.</div></div>`}`,
 
   login2: () => { const L = S.lg || {}; return `
     ${top('login')}
@@ -1985,7 +1985,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.12-10';
+const UG_VER = '2026.12.12-11';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
