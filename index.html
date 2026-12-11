@@ -1603,7 +1603,7 @@ const R = {
     ${top('home','<span>Пригласи друга</span>')}
     <div class="rf-hero" style="background-image:url(${REFIMG.hero})"><div><b>До $${mx} за друга</b><span>Делись ссылкой — друг получает бонус, а ты выплату на карту</span></div></div>
     <div class="rf-h">Условия</div>
-    <div class="rf-row">${[['prem','Золотая Премиум','t-prem'],['trav','Моё путешествие','t-trav'],['std','UG Подписки','t-std'],['plast','VIP','t-plast']].map(([k,n,c])=>`<div class="rf-c"><div class="tc-img ${c}"><img src="${LOGOC}" alt=""><i>${REFB[k]?`Тебе $${REFB[k].y}${REFB[k].f?`<br>другу $${REFB[k].f}`:''}`:'Скоро'}</i></div><span>${n}</span></div>`).join('')}</div>
+    <div class="rf-row">${[['std','UG Подписки','t-std'],['trav','Моё путешествие','t-trav'],['prem','Золотая Премиум','t-prem'],['plast','VIP','t-plast']].map(([k,n,c])=>`<div class="rf-c"><div class="tc-img ${c}"><img src="${LOGOC}" alt=""><i>${REFB[k]?`Тебе $${REFB[k].y}${REFB[k].f?`<br>другу $${REFB[k].f}`:''}`:'Скоро'}</i></div><span>${n}</span></div>`).join('')}</div>
     <div class="rf-h">3 простых шага</div>
     <div class="box rf-steps"><div><img src="${REFIMG.s0}" alt=""><span>Ты делишься ссылкой</span></div><b>→</b><div><img src="${REFIMG.s1}" alt=""><span>Друг выпускает карту</span></div><b>→</b><div><img src="${REFIMG.s2}" alt=""><span>Ты получаешь выплату</span></div></div>
     <div class="box"><div class="item" style="justify-content:space-between"><div><div class="sm mut">Баланс</div><div style="font-size:26px">$0</div></div><button class="btn2" style="width:auto;padding:0 14px" data-act="refOut">Вывести на карту</button></div>
@@ -1861,7 +1861,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.11-07';
+const UG_VER = '2026.12.11-08';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
