@@ -1861,7 +1861,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.11-04';
+const UG_VER = '2026.12.11-05';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
@@ -1907,16 +1907,17 @@ document.addEventListener('touchmove', e => { if (e.touches && e.touches.length 
     sy=e.touches[0].clientY; sx=e.touches[0].clientX; dy=0; drag=false;
     dist = fr.getBoundingClientRect().top - nx.getBoundingClientRect().top; H = fr.offsetHeight; }, { passive:true });
   document.addEventListener('touchmove', e => { if (!st) return; const y=e.touches[0].clientY-sy, x=e.touches[0].clientX-sx;
-    if (!drag) { if (y>6 && y>Math.abs(x)) { drag=true; nx.style.height = nx.offsetHeight+'px'; nx.style.overflow='visible'; fr.style.transition='none'; nx.style.transition='none'; }
+    if (!drag) { if (y>6 && y>Math.abs(x)) { drag=true; nx.style.height = nx.offsetHeight+'px'; nx.style.overflow='visible'; fr.style.transition='none'; nx.style.transition='none';
+        st.querySelectorAll('.wpeek').forEach(p => { if (p!==nx) { p.style.height=p.offsetHeight+'px'; p.style.overflow='visible'; } }); /* 11.12.2026: задние карты видны целиком — нет пустого места под верхней картой */ }
       else if (Math.abs(y)>8 || Math.abs(x)>8) { st=null; return; } else return; }
     e.preventDefault();
     const raw = Math.max(0, y*1.1); dy = raw<=MAX() ? raw : MAX() + (raw-MAX())*0.2;
     const p = Math.min(1, dy/MAX());
     fr.style.transform = `translate3d(0,${dy}px,0)`;                  /* передняя идёт вниз */
     nx.style.transform = `translate3d(0,${dist*p}px,0)`; }, { passive:false });   /* следующая занимает её место */
-  document.addEventListener('touchend', () => { if (!st) return; st=null; if (!drag) return; window.__noTap = Date.now();
+  document.addEventListener('touchend', () => { if (!st) return; const st0=st; st=null; if (!drag) return; window.__noTap = Date.now();
     if (dy < H*0.3) { fr.style.transition = nx.style.transition = `transform .5s ${EZ}`; fr.style.transform=''; nx.style.transform='';
-      const a1=fr, a2=nx; setTimeout(() => { clr(a1); clr(a2); }, 520); return; }
+      const a1=fr, a2=nx, w0=st0; setTimeout(() => { clr(a1); clr(a2); if (w0) w0.querySelectorAll('.wpeek').forEach(clr); }, 520); return; }
     if (RM()) { rot(); return; }
     busy = true;
     /* 1) передняя доезжает вниз, пока полностью не выйдет из-под следующей */
