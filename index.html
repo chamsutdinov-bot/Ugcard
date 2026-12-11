@@ -1687,14 +1687,16 @@ const R = {
     ${V.err ? `<div class="sm" style="color:var(--acc2)">${esc(V.err)}</div>` : ''}
     <div class="bottom"><div class="note">Код нужен один раз. Потом приложение открывается сразу.</div><button class="btn" data-act="tgStart">${V.busy ? 'Отправляем…' : 'Получить код в Telegram'}</button></div>`,
 
-  login2: () => `
+  login2: () => { const L = S.lg || {}; return `
     ${top('login')}
-    <h1>Введите код</h1>
-    <div class="mut" style="font-weight:700">${V.link ? 'Открой бот, нажми «Запустить», затем «Поделиться номером» — он пришлёт 6 цифр.' : 'Отправили в Telegram, в бот @ugcard_bot.'} Номер: ${esc(S.ph||'')}</div>
-    ${V.link ? `<a class="btn2" href="${esc(V.link)}" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none;color:inherit">Открыть @ugcard_bot</a>` : ''}
-    <input class="f" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" style="text-align:center;letter-spacing:10px;font-size:24px">
+    <h1>Подтверди в Telegram</h1>
+    <div class="mut" style="font-weight:700">${L.sent ? 'Отправили запрос в бот @ugcard_bot. Нажми там «Это я — войти» и вернись сюда — вход выполнится сам.' : 'В боте @ugcard_bot нажми «Запустить», затем «Поделиться номером» и вернись сюда — вход выполнится сам.'}</div>
+    <a class="btn" href="${esc(L.bot||'https://t.me/ugcard_bot')}" style="display:grid;place-items:center;text-decoration:none">Открыть @ugcard_bot</a>
+    <div class="note">${V.busy ? 'Входим…' : 'Ждём подтверждения… Номер: ' + esc(S.ph||'')}</div>
     ${V.err ? `<div class="sm" style="color:var(--acc2)">${esc(V.err)}</div>` : ''}
-    <div class="bottom"><button class="btn" data-act="tgVerify">${V.busy ? 'Проверяем…' : 'Войти'}</button><button class="btn2" data-act="tgStart">Прислать код ещё раз</button></div>`,
+    <div class="bottom"><div class="sm mut" style="text-align:center">Или введи код из бота</div>
+      <div class="item"><input class="f" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" style="text-align:center;letter-spacing:8px;font-size:20px"><button class="btn2" style="width:110px;flex:none" data-act="tgVerify">Войти</button></div>
+      <button class="btn2" data-act="tgStart">Отправить запрос ещё раз</button></div>`; },
 
   issue2: () => `
     ${top('tdet')}
@@ -1851,8 +1853,19 @@ const sbp = (sum, then) => sheet(`<div class="lbl">ОПЛАТА ЧЕРЕЗ СБ�
 
 const API = 'https://ugcard-api.chamsutdinov.workers.dev';
 const api = async (path, data) => { const r = await fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data || {}) }); let j = {}; try { j = await r.json(); } catch (e) {} return j; };
-const afterLogin = (j) => { S.tok = j.token; if (j.user && j.user.phone) S.ph = j.user.phone; save(); V.err = ''; V.busy = false; V.link = ''; };
+const afterLogin = (j) => { S.tok = j.token; delete S.lg; if (j.user && j.user.phone) S.ph = j.user.phone; save(); V.err = ''; V.busy = false; V.link = ''; };
 const tgInit = () => { try { return (window.Telegram && Telegram.WebApp && Telegram.WebApp.initData) || ''; } catch (e) { return ''; } };
+/* Вход без кода: пока открыт экран «Подтверди в Telegram», каждые 2 с спрашиваем сервер, подтвердил ли клиент */
+let pollBusy = false;
+const pollLogin = async () => { if (V.scr !== 'login2' || S.tok || pollBusy || !S.lg || !S.lg.poll) return;
+  if (Date.now() - (S.lg.t||0) > 10*60000) { V.err = 'Запрос устарел — нажми «Отправить запрос ещё раз»'; delete S.lg.poll; save(); render(); return; }
+  pollBusy = true;
+  try { const r = await fetch(API + '/api/tg/poll', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: S.ph, poll: S.lg.poll }) }); const j = await r.json().catch(() => ({}));
+    if (j.ok && j.token) { afterLogin(j); go(S.kyc ? 'issue3' : 'issue2'); }
+    else if (r.status === 410) { V.err = j.error || 'Запрос устарел — нажми «Отправить запрос ещё раз»'; if (S.lg) delete S.lg.poll; save(); render(); } }
+  catch (e) {} pollBusy = false; };
+setInterval(pollLogin, 2000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) pollLogin(); });
 /* В Telegram: тихий вход при открытии, если номер уже подтверждён */
 const tgAuto = async (tries) => { if (!window.UG_TG || S.tok) return; const d = tgInit(); if (!d) { if ((tries||0) < 50) setTimeout(() => tgAuto((tries||0)+1), 100); return; }
   try { const j = await api('/api/tg/auth', { initData: d, ref: S.refBy || '' }); if (j.ok && j.token) { afterLogin(j); if (V.scr === 'login') go(S.kyc ? 'issue3' : 'issue2'); } } catch (e) {} };
@@ -1862,7 +1875,8 @@ const ACT = {
     V.busy = true; render();
     try { const j = await api('/api/tg/start', { phone: S.ph, ref: S.refBy || '' }); V.busy = false;
       if (!j.ok) { V.err = j.error || 'Не получилось. Попробуй ещё раз'; go(V.scr === 'login2' ? 'login2' : 'login'); return; }
-      V.link = j.sent ? '' : (j.link || ''); go('login2'); if (V.link) { try { window.open(V.link, '_blank'); } catch (e) {} } }
+      S.lg = { poll: j.poll, sent: !!j.sent, bot: j.bot || j.link, t: Date.now() }; save(); go('login2');
+      if (!j.sent && /^tg:/.test(S.lg.bot||'')) { try { location.href = S.lg.bot; } catch (e) {} } }
     catch (e) { V.busy = false; V.err = 'Нет связи с сервером. Проверь интернет'; render(); } },
   tgVerify: async () => { if (V.busy) return; const code = (($('code')||{}).value||'').replace(/\D/g,''); V.err = '';
     if (code.length !== 6) { V.err = 'Введи 6 цифр из Telegram'; render(); return; }
@@ -1928,7 +1942,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.11-14';
+const UG_VER = '2026.12.11-15';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
