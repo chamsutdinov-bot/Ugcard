@@ -1868,7 +1868,7 @@ setInterval(pollLogin, 2000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) pollLogin(); });
 /* В Telegram: тихий вход при открытии, если номер уже подтверждён */
 const tgAuto = async (tries) => { if (!window.UG_TG || S.tok) return; const d = tgInit(); if (!d) { if ((tries||0) < 50) setTimeout(() => tgAuto((tries||0)+1), 100); return; }
-  try { const j = await api('/api/tg/auth', { initData: d, ref: S.refBy || '' }); if (j.ok && j.token) { afterLogin(j); if (V.scr === 'login') go(S.kyc ? 'issue3' : 'issue2'); } } catch (e) {} };
+  try { const j = await api('/api/tg/auth', { initData: d, ref: S.refBy || '' }); if (j.ok && j.token) { afterLogin(j); if (V.scr === 'login') go(S.kyc ? 'issue3' : 'issue2'); else if (V.after) { go(V.after); V.after = ''; } } } catch (e) {} };
 const ACT = {
   tgStart: async () => { if (V.busy) return; const el = $('ph'); if (el) S.ph = (el.value||'').trim(); save(); V.err = '';
     if (!/\d{10,}/.test((S.ph||'').replace(/\D/g,''))) { V.err = 'Введи номер полностью, например +7 999 123-45-67'; render(); return; }
@@ -1942,7 +1942,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.12-01';
+const UG_VER = '2026.12.12-02';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
@@ -2038,7 +2038,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) chec
 try { const s = sessionStorage.getItem('ug_scr'); if (s && R[s]) { V.scr = s; sessionStorage.removeItem('ug_scr'); } } catch(e) {}
 applyTheme(); render(); tgAuto(0);
 /* 12.12.2026: вход по кнопке «Вернуться в UG Карту» из бота (?login=…): где бы ни открылась UG Карта — клиент уже вошёл */
-(async () => { let t = ''; try { t = new URLSearchParams(location.search).get('login') || ''; } catch (e) {} if (!/^[a-f0-9]{32}$/.test(t)) return;
+(async () => { let t = ''; try { const q = new URLSearchParams(location.search); t = q.get('login') || ''; if (q.get('go') === 'issue1') V.after = 'issue1'; } catch (e) {} if (!/^[a-f0-9]{32}$/.test(t)) return;
   try { history.replaceState(null, '', location.pathname); } catch (e) {}
   try { const j = await api('/api/tg/claim', { t }); if (j.ok && j.token) { afterLogin(j); go(V.tar ? (S.kyc ? 'issue3' : 'issue2') : 'issue1'); } } catch (e) {} })();
 }
