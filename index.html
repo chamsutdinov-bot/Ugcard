@@ -2001,10 +2001,10 @@ document.addEventListener('click', e => {
   else if (t.dataset.per) { V.per = t.dataset.per; render(); }
   else if (t.dataset.copy) { try { navigator.clipboard.writeText(t.dataset.copy).then(()=>{ if (t.classList.contains('cp')) t.classList.add('done'); else t.textContent='Скопировано'; }).catch(()=>{}); } catch(err) {} }
 });
-document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
+document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 10000000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.12-16';
+const UG_VER = '2026.12.12-17';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
