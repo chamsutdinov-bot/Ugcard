@@ -196,6 +196,12 @@ details summary::-webkit-details-marker{display:none}
 .lt .tile .mut,.lt .tile .t{color:inherit}
 .tile,.rf-ban,.rf-hero,.cardv,.rf-c .tc-img i,.td-f img{color:#fff}
 .cardv,.tile,.rf-ban,.rf-hero,.tc-img{--ink:#fff;--mut:#9799a8;--mut2:#c9cad4}.tile .mut{color:#c9cad4}
+.agb{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.agr{display:flex;gap:11px;align-items:flex-start;font-size:14px;line-height:1.4;font-weight:600;cursor:pointer;-webkit-user-select:none;user-select:none}
+.agr a{color:var(--acc2)}
+.cbx{flex:0 0 22px;width:22px;height:22px;border-radius:7px;border:2px solid var(--line,#3a3a42);display:flex;align-items:center;justify-content:center;margin-top:-1px;transition:background .15s,border-color .15s}
+.cbx svg{opacity:0;transition:opacity .15s}.cbx.on{background:var(--acc2);border-color:var(--acc2)}.cbx.on svg{opacity:1}
+.req{margin:22px 2px 6px;font-size:12px;line-height:1.7;opacity:.6;font-weight:600}.req a{color:inherit}
 .pf-l{background:none;border-left:0;border-right:0;border-top:0;color:inherit;font:inherit;text-align:left;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
 .rf-ban{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;width:100%;min-height:118px;padding:14px;border-radius:22px;border:1px solid var(--line);background:#050506 right center/cover;color:#fff;text-align:left;cursor:pointer;overflow:hidden;font:inherit}
 .rf-ban:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,5,6,.94) 0,rgba(5,5,6,.7) 50%,rgba(5,5,6,.1))}
@@ -1613,6 +1619,7 @@ const R = {
     <button class="box tile tilebg" data-go="${!S.tok?'login':S.card?'card':'issue1'}" data-lb="home"><img src="${LOGOC}" alt="UG Card" style="width:150px;height:auto;display:block">
       <div class="item" style="justify-content:space-between;align-items:flex-end;width:100%"><div><div class="mut">Зарубежная карта · пополнение по СБП</div></div><span class="go">${ICO.go}</span></div></button>
     <button class="rf-ban" data-go="ref" style="background-image:url(${REFIMG.hero})"><div><b>Приведи друга — до $${Math.max(...Object.values(REFB).map(x=>x.y))}</b><span>Друг получает бонус, а ты выплату на карту</span></div><span class="go">${ICO.go}</span></button>
+    <div class="req">Чамсутдинов Джамал Ахмедович · самозанятый (НПД) · ИНН 052204966655<br>Связь: <a href="https://t.me/ugcard_bot">@ugcard_bot</a> · <a href="mailto:chamsutdinov@gmail.com">chamsutdinov@gmail.com</a><br><a href="oferta.html">Публичная оферта</a> · <a href="privacy.html">Политика конфиденциальности</a> · <a href="consent.html">Согласие на обработку данных</a></div>
 `,
 
   ref: () => { if (!S.ref) { S.ref = 'UG' + Math.random().toString(36).slice(2,7).toUpperCase(); save(); } const link = location.origin + location.pathname + '?ref=' + S.ref;
@@ -1680,6 +1687,7 @@ const R = {
     <div class="mut" style="font-weight:700">Подтверди номер телефона один раз — дальше вход будет сам.</div>
     <div class="box item"><div class="ic">${ICO.lock||'1'}</div><div><div>Номер из Telegram</div><div class="sm mut">Нажми кнопку и выбери «Поделиться»</div></div></div>
     <div class="sm mut" style="font-weight:700">Telegram спросит «Отправить Ваш номер телефона?» — нажми «OK». Предупреждение про коды в этом окне — стандартное, от самого Telegram. UG Карта никогда не просит коды для входа в Telegram.</div>
+    ${AGREE()}
     ${V.err ? `<div class="sm" style="color:var(--acc2)">${esc(V.err)}</div>` : ''}
     <div class="bottom"><button class="btn" data-act="tgContact">${V.busy ? 'Проверяем…' : 'Поделиться номером'}</button></div>` : `
     ${top(V.loginBack||'tdet')}
@@ -1688,6 +1696,7 @@ const R = {
     <input class="f" id="ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 999 123-45-67" value="${esc(S.ph||'')}">
     ${V.err ? `<div class="sm" style="color:var(--acc2)">${esc(V.err)}</div>` : ''}
     <div class="bottom"><button class="btn" data-act="tgStart">${V.busy ? 'Отправляем…' : 'Получить вход в Telegram'}</button><button class="btn2" data-act="byTg">Войти через Telegram</button></div>` : `<div class="mut" style="font-weight:700">Вход по аккаунту Telegram — как в боте @ugcard_bot. Номер и пароль не нужны.</div>
+    ${AGREE()}
     <button class="btn" data-act="tgLogin" style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:6px"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M21.4 4.2 2.9 11.3c-1.3.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.5-1.4zM9.6 14.1l8.7-5.5c.4-.3.8-.1.5.2l-7.4 6.7-.3 3.2-1.5-4.6z"/></svg>${V.busy ? 'Входим…' : 'Войти через Telegram'}</button>
     ${V.err ? `<div class="sm" style="color:var(--acc2);text-align:center">${esc(V.err)}</div>` : ''}
     <div class="bottom"><div class="note">Нажми кнопку и подтверди вход в Telegram. Карты те же, что в боте.</div></div>`}`,
@@ -1780,7 +1789,7 @@ const R = {
       <button data-act="setTheme" data-th="1" class="${(S.th||0)===1?'on':''}" aria-pressed="${(S.th||0)===1}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>Светлая тема</button>
       <button data-act="setTheme" data-th="0" class="${(S.th||0)===0?'on':''}" aria-pressed="${(S.th||0)===0}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>Тёмная тема</button>
     </div></div>
-    <div class="box" style="padding:4px 16px">${[['data-go="tariffs"','Тарифы и комиссии'],['data-doc="Публичная оферта"','Оферта'],['data-doc="Политика конфиденциальности"','Конфиденциальность'],['data-doc="Правила пользования картой"','Правила карты']].map(([a,t],i,arr)=>`<button class="row pf-l" ${a} style="width:100%;${i===arr.length-1?'border:0;':''}"><span>${t}</span><span class="mut">›</span></button>`).join('')}</div>
+    <div class="box" style="padding:4px 16px">${[['data-go="tariffs"','Тарифы и комиссии'],['href="oferta.html"','Оферта'],['href="privacy.html"','Конфиденциальность'],['href="consent.html"','Согласие на обработку данных'],['href="oferta.html#rules"','Правила карты']].map(([a,t],i,arr)=>`${a.startsWith('href')?`<a class="row pf-l" ${a} style="width:100%;text-decoration:none;${i===arr.length-1?'border:0;':''}"><span>${t}</span><span class="mut">›</span></a>`:`<button class="row pf-l" ${a} style="width:100%;${i===arr.length-1?'border:0;':''}"><span>${t}</span><span class="mut">›</span></button>`}`).join('')}</div>
     <button class="btn2" data-go="home">Выйти на главный экран</button>
     <button class="btn2" data-act="reset">Сбросить демо</button>`,
 
@@ -1875,7 +1884,13 @@ const sbp = (sum, then) => sheet(`<div class="lbl">ОПЛАТА ЧЕРЕЗ СБ�
 
 const API = 'https://ugcard-api.chamsutdinov.workers.dev';
 const api = async (path, data) => { const r = await fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data || {}) }); let j = {}; try { j = await r.json(); } catch (e) {} return j; };
-const afterLogin = (j) => { S.tok = j.token; delete S.lg; delete S.syncAt; if (j.user && j.user.phone) S.ph = j.user.phone; save(); V.err = ''; V.busy = false; V.link = ''; pullState(); };
+/* 12.12.2026: согласия при первом входе — отдельные галочки (оферта, обработка данных, рассылки). Редакция документов: */
+const DOCS_V = '2026-12-12';
+const AGREE = () => { const a = V.ag || {}; const row = (k, html) => `<div class="agr" data-act="agT" data-k="${k}" role="checkbox" aria-checked="${!!a[k]}"><span class="cbx${a[k]?' on':''}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>${html}</span></div>`;
+  return `<div class="agb">${row('o','Я принимаю условия <a href="oferta.html">Публичной оферты</a>')}${row('c','Я даю <a href="consent.html">Согласие на обработку персональных данных</a> и ознакомлен с <a href="privacy.html">Политикой конфиденциальности</a>')}${row('a','Хочу получать новости и акции UG Карты в боте (по желанию)')}</div>`; };
+const agreed = () => { const a = V.ag || {}; if (a.o && a.c) return true; V.err = 'Отметь согласие с офертой и на обработку данных'; render(); return false; };
+const sendConsent = () => { const a = S.agree; if (!a || !S.tok) return; fetch(API + '/api/consent', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + S.tok }, body: JSON.stringify({ offer: a.v, consent: a.v, ads: !!a.ads }) }).then((r) => r.json()).then((j) => { if (j && j.ok) { delete S.agree; save(); } }).catch(() => {}); };
+const afterLogin = (j) => { if (V.ag && V.ag.o && V.ag.c) S.agree = { v: DOCS_V, ads: !!V.ag.a, t: Date.now() }; S.tok = j.token; delete S.lg; delete S.syncAt; if (j.user && j.user.phone) S.ph = j.user.phone; save(); V.err = ''; V.busy = false; V.link = ''; pullState(); setTimeout(sendConsent, 300); };
 /* 12.12.2026: карты, баланс и операции — общие для Telegram, Safari и экрана «Домой» (хранятся на сервере за аккаунтом) */
 const SYNC = ['cards','ci','kyc','bal','log','ref'];
 /* 12.12.2026: после входа (возврат из Telegram) — на экран с картами; новому клиенту — на главный */
@@ -1926,7 +1941,7 @@ const tgAuto = async (tries) => { if (!window.UG_TG || S.tok) return; const d = 
   try { const j = await api('/api/tg/auth', { initData: d, ref: S.refBy || '' }); if (j.ok && j.token) { afterLogin(j); if (V.scr === 'login') { if (V.fromTile) goWallet(); else go(S.kyc ? 'issue3' : 'issue2'); } else if (V.after) { V.after = ''; goWallet(); } } } catch (e) {} };
 const ACT = {
   /* 12.12.2026: вход как у «Плати по миру» — открываем бота @ugcard_bot, клиент жмёт «Запустить», возвращается — вход выполняется сам */
-  tgLogin: async () => { if (V.busy) return; V.err = ''; V.busy = true; render();
+  tgLogin: async () => { if (V.busy) return; if (!agreed()) return; V.err = ''; V.busy = true; render();
     try { const j = await api('/api/tg/start', { mode: 'tg', ref: S.refBy || '' }); V.busy = false;
       if (!j.ok) { V.err = j.error || 'Не получилось. Попробуй ещё раз'; render(); return; }
       S.lg = { poll: j.poll, tg: 1, bot: j.bot || j.link, link: j.link, t: Date.now() }; save(); go('login3');
@@ -1934,7 +1949,7 @@ const ACT = {
     catch (e) { V.busy = false; V.err = 'Нет связи с сервером. Проверь интернет'; render(); } },
   byPhone: () => { V.byPhone = true; V.err = ''; render(); },
   byTg: () => { V.byPhone = false; V.err = ''; render(); },
-  tgStart: async () => { if (V.busy) return; const el = $('ph'); if (el) S.ph = (el.value||'').trim(); save(); V.err = '';
+  tgStart: async () => { if (V.busy) return; if (!agreed()) return; const el = $('ph'); if (el) S.ph = (el.value||'').trim(); save(); V.err = '';
     if (!/\d{10,}/.test((S.ph||'').replace(/\D/g,''))) { V.err = 'Введи номер полностью, например +7 999 123-45-67'; render(); return; }
     V.busy = true; render();
     try { const j = await api('/api/tg/start', { phone: S.ph, ref: S.refBy || '' }); V.busy = false;
@@ -1948,7 +1963,7 @@ const ACT = {
     try { const j = await api('/api/tg/verify', { phone: S.ph, code }); V.busy = false;
       if (j.ok && j.token) { afterLogin(j); goWallet(); } else { V.err = j.error || 'Неверный код'; render(); } }
     catch (e) { V.busy = false; V.err = 'Нет связи с сервером. Проверь интернет'; render(); } },
-  tgContact: () => { const w = window.Telegram && Telegram.WebApp; if (!w || !w.requestContact) { V.err = 'Обнови Telegram, чтобы подтвердить номер'; render(); return; }
+  tgContact: () => { if (!agreed()) return; const w = window.Telegram && Telegram.WebApp; if (!w || !w.requestContact) { V.err = 'Обнови Telegram, чтобы подтвердить номер'; render(); return; }
     V.err = ''; w.requestContact(async (ok) => { if (!ok) { V.err = 'Без номера карту не выпустить. Нажми ещё раз и выбери «Поделиться»'; render(); return; }
       V.busy = true; render();
       for (let i = 0; i < 10; i++) { await new Promise(r => setTimeout(r, 1200)); try { const j = await api('/api/tg/auth', { initData: tgInit(), ref: S.refBy || '' }); if (j.ok && j.token) { afterLogin(j); if (V.fromTile) goWallet(); else go(S.kyc ? 'issue3' : 'issue2'); return; } } catch (e) {} }
@@ -1985,6 +2000,7 @@ const ACT = {
   payHow: (k) => { const H = { apple:['APPLE PAY',['Открой карту в UG Карте и нажми «Добавить в Apple Wallet»','Или в приложении Wallet нажми «+» → «Дебетовая или кредитная карта» и введи данные карты','Подтверди карту кодом из уведомления']], google:['GOOGLE PAY',['Открой Google Кошелёк и нажми «Добавить в Кошелёк»','Выбери «Платёжная карта» и введи данные UG Карты','Подтверди карту кодом из уведомления']], store:['APP STORE',['Настройки → твоё имя → «Оплата и доставка»','Нажми «Добавить способ оплаты» → «Кредитная или дебетовая карта»','Введи данные UG Карты и адрес из раздела «Данные карты»']] }[k] || ['APPLE PAY',[]]; sheet(`<div class="lbl">${H[0]} · ДЕМО</div><ol style="margin:0;padding-left:20px;font-weight:700">${H[1].map(x=>`<li style="padding:4px 0">${x}</li>`).join('')}</ol><div class="sm mut">Заработает, когда подключим платформу карт.</div><button class="btn2" data-act="close">Понятно</button>`); },
   refQR: () => { const link = location.origin + location.pathname + '?ref=' + S.ref; sheet(`<div class="lbl">QR-КОД ТВОЕЙ ССЫЛКИ</div><div style="display:grid;place-items:center;padding:6px 0">${qrSVG(link)}</div><div class="sm mut" style="text-align:center">Друг наводит камеру — и открывает UG Карту по твоей ссылке</div><button class="btn2" data-act="close">Готово</button>`); },
   refOut: () => sheet(`<div class="lbl">ВЫВОД НА КАРТУ · ДЕМО</div><div style="font-weight:700">На балансе пока $0. Когда друзья выпустят карты, выплату можно будет вывести на твою карту UG.</div><button class="btn2" data-act="close">Понятно</button>`),
+  agT: () => { if (event && event.target && event.target.closest('a')) return; const k = event.target.closest('[data-k]').dataset.k; V.ag = Object.assign({}, V.ag); V.ag[k] = !V.ag[k]; if (V.ag.o && V.ag.c && /оферт/.test(V.err||'')) V.err = ''; render(); },
   setTheme: () => { const b = event && event.target && event.target.closest('[data-th]'); if (!b) return; S.th = +b.dataset.th; save(); applyTheme(); render(); },
   apay: () => sheet(`<div class="lbl">APPLE PAY</div><div style="font-weight:700">Карта добавится в Wallet, когда подключим Aura. Для России нужно сменить регион iPhone.</div><button class="btn2" data-act="close">Понятно</button>`),
   reset: () => sheet(`<div style="font-size:20px">Сбросить демо?</div><div class="mut" style="font-weight:700">Удалятся карта, баланс и операции. Это только в этом браузере.</div><button class="btn" id="ok">Сбросить</button><button class="btn2" data-act="close">Отмена</button>`) || ($('ok').onclick = () => { const tok = S.tok; S = fresh(); save(); /* 12.12.2026: сброс = выход: карты на сервере очищаются, Telegram отвязывается, вход заново */ if (tok) { const H = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok }; (async () => { try { await fetch(API + '/api/state', { method: 'POST', headers: H, body: JSON.stringify({ data: { cards: [], ci: 0, kyc: false, bal: 0, log: [] } }) }); await fetch(API + '/api/tg/unlink', { method: 'POST', headers: H }); await fetch(API + '/api/logout', { method: 'POST', headers: H }); } catch (e) {} })(); } V.promo=''; V.promoOk=false; close(); go('home'); }),
@@ -2006,7 +2022,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 10000000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.12-20';
+const UG_VER = '2026.12.12-21';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
