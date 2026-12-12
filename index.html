@@ -1678,6 +1678,7 @@ const R = {
     <h1>Вход</h1>
     <div class="mut" style="font-weight:700">Подтверди номер телефона один раз — дальше вход будет сам.</div>
     <div class="box item"><div class="ic">${ICO.lock||'1'}</div><div><div>Номер из Telegram</div><div class="sm mut">Нажми кнопку и выбери «Поделиться»</div></div></div>
+    <div class="sm mut" style="font-weight:700">Telegram спросит «Отправить Ваш номер телефона?» — нажми «OK». Предупреждение про коды в этом окне — стандартное, от самого Telegram. UG Карта никогда не просит коды для входа в Telegram.</div>
     ${V.err ? `<div class="sm" style="color:var(--acc2)">${esc(V.err)}</div>` : ''}
     <div class="bottom"><button class="btn" data-act="tgContact">${V.busy ? 'Проверяем…' : 'Поделиться номером'}</button></div>` : `
     ${top(V.loginBack||'tdet')}
@@ -1693,7 +1694,7 @@ const R = {
   login3: () => { const L = S.lg || {}; return `
     ${top('login')}
     <h1>Вход через Telegram</h1>
-    <div class="mut" style="font-weight:700">В боте @ugcard_bot нажми «Запустить». В первый раз бот попросит номер — нажми «Поделиться номером». Потом вернись сюда — вход выполнится сам.</div>
+    <div class="mut" style="font-weight:700">В боте @ugcard_bot нажми «Запустить». В первый раз бот попросит номер — нажми «Поделиться номером», а когда Telegram спросит «Отправить Ваш номер телефона?» — «OK». Потом вернись сюда — вход выполнится сам.</div>
     <a class="btn" href="${esc(L.bot||'https://t.me/ugcard_bot')}" style="display:grid;place-items:center;text-decoration:none">Открыть @ugcard_bot</a>
     <div class="note">${V.busy ? 'Входим…' : 'Ждём подтверждения в Telegram…'}</div>
     ${V.err ? `<div class="sm" style="color:var(--acc2)">${esc(V.err)}</div>` : ''}
@@ -2004,7 +2005,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 10000000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.12-17';
+const UG_VER = '2026.12.12-18';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
