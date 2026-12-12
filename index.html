@@ -1882,7 +1882,8 @@ const render0 = () => { if ((['card','issue4','gym'].concat(TABS)).includes(V.sc
 const today = () => new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
 const sbp = (sum, then) => sheet(`<div class="lbl">ОПЛАТА ЧЕРЕЗ СБП · ДЕМО</div><div class="big">${rub(sum)}</div><div class="mut" style="font-weight:700">Здесь откроется приложение твоего банка. В демо деньги не списываются.</div><button class="btn" id="ok">Оплачено</button><button class="btn2" data-act="close">Отмена</button>`) || ($('ok').onclick = () => { close(); then(); });
 
-const API = 'https://ugcard-api.chamsutdinov.workers.dev';
+// 12.12.2026: сервер в Яндекс Облаке (Россия) напрямую, без Cloudflare — работает в России и за границей без VPN
+const API = 'https://d5davp2fci85npggpfdv.laqt4bj7.apigw.yandexcloud.net';
 const api = async (path, data) => { const r = await fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data || {}) }); let j = {}; try { j = await r.json(); } catch (e) {} return j; };
 /* 12.12.2026: согласия при первом входе — отдельные галочки (оферта, обработка данных, рассылки). Редакция документов: */
 const DOCS_V = '2026-12-12';
@@ -2022,7 +2023,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 10000000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.12-21';
+const UG_VER = '2026.12.12-22';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
