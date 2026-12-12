@@ -1870,14 +1870,16 @@ const rawSave = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } ca
 const pick = () => { const d = {}; SYNC.forEach(k => { if (S[k] !== undefined) d[k] = S[k]; }); return d; };
 const applyData = (d) => { SYNC.forEach(k => { if (d[k] !== undefined) S[k] = d[k]; }); if (!Array.isArray(S.cards)) S.cards = []; if (!Array.isArray(S.log)) S.log = []; S.ci = Math.min(S.ci||0, Math.max(0, S.cards.length-1)); S.card = S.cards[S.ci] || null; };
 let pushT = null, pulling = false;
+/* 12.12.2026: вход устарел (например, после переезда сервера) — в Telegram сразу входим заново по аккаунту Telegram, и карты снова общие */
+const relogin = () => { if (window.UG_TG) setTimeout(() => tgAuto(0), 50); };
 const pushState = async () => { if (!S.tok) return; try { const r = await fetch(API + '/api/state', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + S.tok }, body: JSON.stringify({ data: pick() }) });
-  if (r.status === 401) { delete S.tok; rawSave(); return; } const j = await r.json(); if (j.ok) { S.syncAt = j.updated_at; S.dirty = 0; rawSave(); } } catch (e) {} };
+  if (r.status === 401) { delete S.tok; rawSave(); relogin(); return; } const j = await r.json(); if (j.ok) { S.syncAt = j.updated_at; S.dirty = 0; rawSave(); } } catch (e) {} };
 window.__ugPush = () => { if (!S.tok || pulling) return; S.dirty = 1; rawSave(); clearTimeout(pushT); pushT = setTimeout(pushState, 700); };
 let pullP = null;
 const pullState = () => pullP || (pullP = pullOnce().finally(() => { pullP = null; }));
 const pullOnce = async () => { if (!S.tok || pulling) return; pulling = true;
   try { const r = await fetch(API + '/api/state', { headers: { 'Authorization': 'Bearer ' + S.tok } });
-    if (r.status === 401) { delete S.tok; rawSave(); pulling = false; return; }
+    if (r.status === 401) { delete S.tok; rawSave(); pulling = false; relogin(); return; }
     const j = await r.json(); pulling = false; if (!j.ok) return;
     if (!j.data) { if (S.cards.length || (S.log||[]).length || S.dirty) pushState(); else { S.syncAt = j.updated_at; rawSave(); } return; }
     if (!S.syncAt || S.dirty) { /* первый вход на этом устройстве или есть неотправленные изменения — объединяем, ничего не теряем */
@@ -1985,7 +1987,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.12-11';
+const UG_VER = '2026.12.12-12';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
