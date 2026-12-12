@@ -183,6 +183,11 @@ details summary::-webkit-details-marker{display:none}
 .thw{position:relative;display:inline-block}.thd{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:12px;line-height:22px;padding:0;font-style:normal;cursor:pointer}
 .thx{height:auto;padding:7px 12px;border-radius:12px;background:var(--sec);border:1px solid var(--sec2);font-size:13px;cursor:pointer}
 .thc{border-color:color-mix(in srgb,var(--ink) 25%,transparent)}.thc.sel{outline-color:var(--ink)}
+.tsw{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:16px;background:var(--sec);border:1px solid var(--line)}
+.tsw .tsk{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:12px;background:var(--card);box-shadow:0 2px 10px rgba(0,0,0,.25);transform:translateX(100%);transition:transform .28s cubic-bezier(.3,.8,.3,1)}
+.tsw.lt1 .tsk{transform:translateX(0)}
+.tsw button{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:0 6px;border:0;background:none;color:var(--mut);font:inherit;font-weight:800;font-size:clamp(13px,3.6vw,15px);white-space:nowrap;cursor:pointer;transition:color .2s}
+.tsw button.on{color:var(--ink)}
 .lt .tcard.k-prem,.lt .td-hero.k-prem,.lt .td-rate.k-prem{--k:#a8771f}.lt .tcard.k-std,.lt .td-hero.k-std,.lt .td-rate.k-std{--k:#2563c9}.lt .tcard.k-trav,.lt .td-hero.k-trav,.lt .td-rate.k-trav{--k:#0e8a80}.lt .tcard.k-plast,.lt .td-hero.k-plast{--k:#5c5e69}
 .lt .td-grid.k-prem .td-f div{color:#a8771f}.lt .td-grid.k-std .td-f div{color:#2563c9}.lt .td-grid.k-trav .td-f div{color:#0e8a80}.lt .td-grid.k-plast .td-f div{color:#4a4c56}
 .lt .rf-pp{background:linear-gradient(135deg,#f6dce3,var(--card));border-color:#e6b8c4}
@@ -1593,17 +1598,12 @@ M.index = QRCode;
 })();
 return M.index; })();
 const qrSVG = (txt) => { const q = new UGQR(-1, 0); q.addData(txt); q.make(); const n = q.getModuleCount(); let r=''; for (let y=0;y<n;y++) for (let x=0;x<n;x++) if (q.isDark(y,x)) r+=`M${x+2} ${y+2}h1v1h-1z`; return `<svg viewBox="0 0 ${n+4} ${n+4}" width="220" height="220" shape-rendering="crispEdges" style="background:#fff;border-radius:14px"><path d="${r}" fill="#000"/></svg>`; };
-const THEMES = [  /* 8 тем, выбранных Джамалом. [имя, фон, карточки, рамки, блоки, блоки2, текст, серый, светло-серый, группа] */
+const THEMES = [  /* 12.12.2026: две темы, выбранные Джамалом — переключатель «Светлая тема / Тёмная тема». [имя, фон, карточки, рамки, блоки, блоки2, текст, серый, светло-серый, группа] */
   ['Чёрная','#0a0a0c','#141418','#232329','#1c1c22','#26262d','#ffffff','#9799a8','#c9cad4','d'],
-  ['Графит','#16171b','#202228','#2e3038','#282a31','#32343c','#ffffff','#9da0ad','#cdd0d9','d'],
-  ['Шоколад','#15100c','#201914','#362a20','#2a2119','#352a20','#ffffff','#ab9d90','#d8cdc2','d'],
-  ['Сланец','#2b2e35','#363a43','#4a4f5a','#40444e','#4b505b','#ffffff','#b8bbc7','#dcdee6','m'],
-  ['Морская','#22393a','#2c4647','#3f5d5e','#355152','#405e5f','#ffffff','#a9c2c2','#d5e3e3','m'],
-  ['Светлая','#f2f2f5','#ffffff','#dcdce3','#ececf1','#e2e2e9','#17171b','#62646f','#3b3c45','l'],
-  ['Небесная','#dde8f4','#f2f7fc','#c3d4e8','#d2e1f0','#c4d5e9','#121a26','#58667a','#323f52','l'],
-  ['Розовая','#f6e4e8','#fdf3f5','#e8c9d1','#f0d9df','#e6c7cf','#241318','#735a61','#4a333a','l'] ];
-const TH_OLD = [0, 1, 5, 6, 8, 10, 13, 15];  /* старые номера тем (из 21) → чтобы у тех, кто уже выбрал, тема не сбилась */
-const applyTheme = () => { if (S.thv !== 2) { const j = TH_OLD.indexOf(S.th||0); S.th = j < 0 ? 0 : j; S.thv = 2; delete S.thHide; save(); } const t = THEMES[S.th||0] || THEMES[0], de = document.documentElement, r = de.style; ['--bg','--card','--line','--sec','--sec2','--ink','--mut','--mut2'].forEach((v,i)=>r.setProperty(v,t[i+1])); de.classList.toggle('lt', t[9]==='l'); r.colorScheme = t[9]==='l' ? 'light' : 'dark'; const m=document.querySelector('meta[name="theme-color"]'); if (m) m.content=t[1]; };
+  ['Светлая','#f2f2f5','#ffffff','#dcdce3','#ececf1','#e2e2e9','#17171b','#62646f','#3b3c45','l'] ];
+const TH_OLD = [0, 1, 5, 6, 8, 10, 13, 15];  /* старые номера тем (из 21) → номера из 8 */
+const TH8_LIGHT = [5, 6, 7];  /* из 8 тем светлыми были: Светлая, Небесная, Розовая → теперь «Светлая», остальные → «Чёрная» */
+const applyTheme = () => { if (S.thv !== 3) { let k = S.th||0; if (S.thv !== 2) { const j = TH_OLD.indexOf(k); k = j < 0 ? 0 : j; } S.th = TH8_LIGHT.includes(k) ? 1 : 0; S.thv = 3; delete S.thHide; save(); } const t = THEMES[S.th||0] || THEMES[0], de = document.documentElement, r = de.style; ['--bg','--card','--line','--sec','--sec2','--ink','--mut','--mut2'].forEach((v,i)=>r.setProperty(v,t[i+1])); de.classList.toggle('lt', t[9]==='l'); r.colorScheme = t[9]==='l' ? 'light' : 'dark'; const m=document.querySelector('meta[name="theme-color"]'); if (m) m.content=t[1]; };
 const R = {
   home: () => `
     <div style="height:20px"></div>
@@ -1773,10 +1773,11 @@ const R = {
       <div class="row"><span class="mut">Карта</span><span>•••• ${S.card.num.slice(-4)}</span></div>
     </div>
     <button class="box item" data-go="gym" style="width:100%;text-align:left;cursor:pointer">${ICO.gym}<div style="flex:1"><div>Бонусы Universal Gym</div><div class="sm mut">${gymSub()}</div></div><span class="go" style="width:40px;height:40px">${ICO.go}</span></button>
-    <div class="box"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px"><div style="font-size:18px">Тема</div><button class="sm" data-act="thEdit" style="background:none;border:0;color:var(--acc2);font-weight:800;cursor:pointer;padding:6px 0">${V.thEdit ? 'Готово' : 'Убрать лишние'}</button></div>
-    ${V.thEdit ? `<div class="sm mut" style="margin-bottom:10px">Нажми на тему, чтобы убрать её или вернуть. Зачёркнутые не будут показаны.</div>` : ''}
-    <div class="thm">${THEMES.map((t,i)=>{ const off = (S.thHide||[]).includes(t[0]); if (off && !V.thEdit) return ''; return `<button class="thc${(S.th||0)===i&&!V.thEdit?' sel':''}" data-act="${V.thEdit?'thToggle':'setTheme'}" data-th="${i}" style="position:relative;background:${t[1]};box-shadow:inset 0 0 0 7px ${t[2]};${off?'opacity:.3;':''}" aria-label="${t[0]}">${off?'<span style="position:absolute;inset:0;display:grid;place-items:center;font-size:20px;font-weight:900;color:var(--acc2)">✕</span>':''}</button>`; }).join('')}</div>
-    <div class="sm" style="margin-top:12px">${V.thEdit ? 'Оставлены: ' + (THEMES.filter(t => !(S.thHide||[]).includes(t[0])).map(t => t[0]).join(', ') || 'ни одной') : 'Выбрано: ' + THEMES[S.th||0][0]}</div></div>
+    <div class="box"><div style="font-size:18px;margin-bottom:12px">Тема</div>
+    <div class="tsw${(S.th||0)===1?' lt1':''}"><span class="tsk"></span>
+      <button data-act="setTheme" data-th="1" class="${(S.th||0)===1?'on':''}" aria-pressed="${(S.th||0)===1}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>Светлая тема</button>
+      <button data-act="setTheme" data-th="0" class="${(S.th||0)===0?'on':''}" aria-pressed="${(S.th||0)===0}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>Тёмная тема</button>
+    </div></div>
     <div class="box" style="padding:4px 16px">${[['data-go="tariffs"','Тарифы и комиссии'],['data-doc="Публичная оферта"','Оферта'],['data-doc="Политика конфиденциальности"','Конфиденциальность'],['data-doc="Правила пользования картой"','Правила карты']].map(([a,t],i,arr)=>`<button class="row pf-l" ${a} style="width:100%;${i===arr.length-1?'border:0;':''}"><span>${t}</span><span class="mut">›</span></button>`).join('')}</div>
     <button class="btn2" data-go="home">Выйти на главный экран</button>
     <button class="btn2" data-act="reset">Сбросить демо</button>`,
@@ -1982,10 +1983,6 @@ const ACT = {
   payHow: (k) => { const H = { apple:['APPLE PAY',['Открой карту в UG Карте и нажми «Добавить в Apple Wallet»','Или в приложении Wallet нажми «+» → «Дебетовая или кредитная карта» и введи данные карты','Подтверди карту кодом из уведомления']], google:['GOOGLE PAY',['Открой Google Кошелёк и нажми «Добавить в Кошелёк»','Выбери «Платёжная карта» и введи данные UG Карты','Подтверди карту кодом из уведомления']], store:['APP STORE',['Настройки → твоё имя → «Оплата и доставка»','Нажми «Добавить способ оплаты» → «Кредитная или дебетовая карта»','Введи данные UG Карты и адрес из раздела «Данные карты»']] }[k] || ['APPLE PAY',[]]; sheet(`<div class="lbl">${H[0]} · ДЕМО</div><ol style="margin:0;padding-left:20px;font-weight:700">${H[1].map(x=>`<li style="padding:4px 0">${x}</li>`).join('')}</ol><div class="sm mut">Заработает, когда подключим платформу карт.</div><button class="btn2" data-act="close">Понятно</button>`); },
   refQR: () => { const link = location.origin + location.pathname + '?ref=' + S.ref; sheet(`<div class="lbl">QR-КОД ТВОЕЙ ССЫЛКИ</div><div style="display:grid;place-items:center;padding:6px 0">${qrSVG(link)}</div><div class="sm mut" style="text-align:center">Друг наводит камеру — и открывает UG Карту по твоей ссылке</div><button class="btn2" data-act="close">Готово</button>`); },
   refOut: () => sheet(`<div class="lbl">ВЫВОД НА КАРТУ · ДЕМО</div><div style="font-weight:700">На балансе пока $0. Когда друзья выпустят карты, выплату можно будет вывести на твою карту UG.</div><button class="btn2" data-act="close">Понятно</button>`),
-  /* 12.12.2026: временно — выбрать, какие темы оставить (зачёркнутые скрываются) */
-  thEdit: () => { V.thEdit = !V.thEdit; render(); },
-  thToggle: () => { const b = event && event.target && event.target.closest('[data-th]'); if (!b) return; const n = THEMES[+b.dataset.th][0]; const h = (S.thHide||[]).slice(); const k = h.indexOf(n);
-    if (k >= 0) h.splice(k, 1); else { if (THEMES.length - h.length <= 1) return; h.push(n); } S.thHide = h; save(); render(); },
   setTheme: () => { const b = event && event.target && event.target.closest('[data-th]'); if (!b) return; S.th = +b.dataset.th; save(); applyTheme(); render(); },
   apay: () => sheet(`<div class="lbl">APPLE PAY</div><div style="font-weight:700">Карта добавится в Wallet, когда подключим Aura. Для России нужно сменить регион iPhone.</div><button class="btn2" data-act="close">Понятно</button>`),
   reset: () => sheet(`<div style="font-size:20px">Сбросить демо?</div><div class="mut" style="font-weight:700">Удалятся карта, баланс и операции. Это только в этом браузере.</div><button class="btn" id="ok">Сбросить</button><button class="btn2" data-act="close">Отмена</button>`) || ($('ok').onclick = () => { const tok = S.tok; S = fresh(); save(); /* 12.12.2026: сброс = выход: карты на сервере очищаются, Telegram отвязывается, вход заново */ if (tok) { const H = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok }; (async () => { try { await fetch(API + '/api/state', { method: 'POST', headers: H, body: JSON.stringify({ data: { cards: [], ci: 0, kyc: false, bal: 0, log: [] } }) }); await fetch(API + '/api/tg/unlink', { method: 'POST', headers: H }); await fetch(API + '/api/logout', { method: 'POST', headers: H }); } catch (e) {} })(); } V.promo=''; V.promoOk=false; close(); go('home'); }),
@@ -2007,7 +2004,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.12-15';
+const UG_VER = '2026.12.12-16';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
