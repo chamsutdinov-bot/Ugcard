@@ -1690,6 +1690,14 @@ const R = {
     ${V.err ? `<div class="sm" style="color:var(--acc2);text-align:center">${esc(V.err)}</div>` : ''}
     <div class="bottom"><div class="note">Нажми кнопку и подтверди вход в Telegram. Карты те же, что в боте.</div></div>`}`,
 
+  login3: () => { const L = S.lg || {}; return `
+    ${top('login')}
+    <h1>Вход через Telegram</h1>
+    <div class="mut" style="font-weight:700">В боте @ugcard_bot нажми «Запустить» и вернись сюда — вход выполнится сам.</div>
+    <a class="btn" href="${esc(L.bot||'https://t.me/ugcard_bot')}" style="display:grid;place-items:center;text-decoration:none">Открыть @ugcard_bot</a>
+    <div class="note">${V.busy ? 'Входим…' : 'Ждём подтверждения в Telegram…'}</div>
+    ${V.err ? `<div class="sm" style="color:var(--acc2)">${esc(V.err)}</div>` : ''}
+    <div class="bottom"><button class="btn2" data-act="tgLogin">Открыть бота ещё раз</button></div>`; },
   login2: () => { const L = S.lg || {}; return `
     ${top('login')}
     <h1>Подтверди в Telegram</h1>
@@ -1898,11 +1906,11 @@ window.ugTgWidget = async (user) => { if (!user) return; V.err = ''; V.busy = fa
 const tgInit = () => { try { return (window.Telegram && Telegram.WebApp && Telegram.WebApp.initData) || ''; } catch (e) { return ''; } };
 /* Вход без кода: пока открыт экран «Подтверди в Telegram», каждые 2 с спрашиваем сервер, подтвердил ли клиент */
 let pollBusy = false;
-const pollLogin = async () => { if (V.scr !== 'login2' || S.tok || pollBusy || !S.lg || !S.lg.poll) return;
-  if (Date.now() - (S.lg.t||0) > 10*60000) { V.err = 'Запрос устарел — нажми «Отправить запрос ещё раз»'; delete S.lg.poll; save(); render(); return; }
+const pollLogin = async () => { if ((V.scr !== 'login2' && V.scr !== 'login3') || S.tok || pollBusy || !S.lg || !S.lg.poll) return;
+  if (Date.now() - (S.lg.t||0) > 10*60000) { V.err = S.lg.tg ? 'Запрос устарел — нажми «Открыть бота ещё раз»' : 'Запрос устарел — нажми «Отправить запрос ещё раз»'; delete S.lg.poll; save(); render(); return; }
   pollBusy = true;
-  try { const r = await fetch(API + '/api/tg/poll', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: S.ph, poll: S.lg.poll }) }); const j = await r.json().catch(() => ({}));
-    if (j.ok && j.token) { afterLogin(j); goWallet(); }
+  try { const r = await fetch(API + '/api/tg/poll', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(S.lg.tg ? { poll: S.lg.poll } : { phone: S.ph, poll: S.lg.poll }) }); const j = await r.json().catch(() => ({}));
+    if (j.ok && j.token) { const tg = S.lg && S.lg.tg; afterLogin(j); if (tg && !V.fromTile) go(S.kyc ? 'issue3' : 'issue2'); else goWallet(); }
     else if (r.status === 410) { V.err = j.error || 'Запрос устарел — нажми «Отправить запрос ещё раз»'; if (S.lg) delete S.lg.poll; save(); render(); } }
   catch (e) {} pollBusy = false; };
 setInterval(pollLogin, 2000);
@@ -1911,8 +1919,13 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) poll
 const tgAuto = async (tries) => { if (!window.UG_TG || S.tok) return; const d = tgInit(); if (!d) { if ((tries||0) < 50) setTimeout(() => tgAuto((tries||0)+1), 100); return; }
   try { const j = await api('/api/tg/auth', { initData: d, ref: S.refBy || '' }); if (j.ok && j.token) { afterLogin(j); if (V.scr === 'login') { if (V.fromTile) goWallet(); else go(S.kyc ? 'issue3' : 'issue2'); } else if (V.after) { V.after = ''; goWallet(); } } } catch (e) {} };
 const ACT = {
-  tgLogin: async () => { V.err = ''; try { await loadTgLogin(); } catch (e) { V.err = 'Не загрузилось. Проверь интернет или войди по номеру'; render(); return; }
-    Telegram.Login.auth({ bot_id: TG_BOT_ID, request_access: 'write', lang: 'ru' }, (user) => { if (!user) { V.err = 'Вход не подтверждён. Нажми ещё раз'; render(); return; } V.busy = true; render(); window.ugTgWidget(user).finally(() => { V.busy = false; }); }); },
+  /* 12.12.2026: вход как у «Плати по миру» — открываем бота @ugcard_bot, клиент жмёт «Запустить», возвращается — вход выполняется сам */
+  tgLogin: async () => { if (V.busy) return; V.err = ''; V.busy = true; render();
+    try { const j = await api('/api/tg/start', { mode: 'tg', ref: S.refBy || '' }); V.busy = false;
+      if (!j.ok) { V.err = j.error || 'Не получилось. Попробуй ещё раз'; render(); return; }
+      S.lg = { poll: j.poll, tg: 1, bot: j.bot || j.link, link: j.link, t: Date.now() }; save(); go('login3');
+      try { location.href = S.lg.bot; } catch (e) {} }
+    catch (e) { V.busy = false; V.err = 'Нет связи с сервером. Проверь интернет'; render(); } },
   byPhone: () => { V.byPhone = true; V.err = ''; render(); },
   byTg: () => { V.byPhone = false; V.err = ''; render(); },
   tgStart: async () => { if (V.busy) return; const el = $('ph'); if (el) S.ph = (el.value||'').trim(); save(); V.err = '';
@@ -1987,7 +2000,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 15000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.12-12';
+const UG_VER = '2026.12.12-13';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
