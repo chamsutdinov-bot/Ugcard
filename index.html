@@ -113,6 +113,7 @@ input.fin:focus-visible{outline:none}
 .cardv.t-trav.mc-bk{background-image:var(--tbg2)}
 .cardv.t-prem.mc-bk{background-image:var(--pbg2)}
 .cardv.t-plast{background-image:var(--vbg3)}
+.cardv.t-plast:not(.mc-bk) .tagc{margin-right:9%}
 .cardv.t-plast:not(.mc-bk)>.cbal{position:absolute;top:57%;left:0;padding-left:inherit}
 .cardv.t-plast:not(.mc-bk) .ft>span:first-child{visibility:hidden}
 .cardv.t-plast.mc-bk{background-image:var(--vbg2)}
@@ -226,7 +227,8 @@ details summary::-webkit-details-marker{display:none}
 .rf-pp{background:linear-gradient(135deg,#3a1520,var(--card));border-color:#5a2533}.rf-pp small{display:inline-block;font-size:10px;background:var(--acc);border-radius:8px;padding:3px 8px}
 .rf-w{display:block;width:100%;margin-top:12px;background:#fff;color:#111;border:0;border-radius:14px;padding:12px;font:inherit;font-size:15px;cursor:pointer}
 .rf-bot{position:sticky;bottom:10px;z-index:5;flex-direction:row}.rf-bot .btn{flex:1}.rf-qr{width:56px;flex:0 0 56px;border-radius:18px;border:1px solid var(--line);background:#26262d;display:grid;place-items:center;cursor:pointer}
-.tc-img.t-plast{background:#050506 var(--vbg) center/cover}
+.tc-img.t-plast{background:#050506 var(--vbg3) center/cover}
+.tc-img.t-plast .nfc{display:none}
 .tcard[class*=k-]{position:relative;overflow:visible;padding:12px 14px;margin-top:26px}
 .tcard[class*=k-] .tc-txt{flex:0 0 52%;max-width:52%}
 .tcard[class*=k-] .tc-chips{margin-bottom:8px}
@@ -2090,7 +2092,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 10000000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.16-7';
+const UG_VER = '2026.12.16-8';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
