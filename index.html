@@ -235,6 +235,38 @@ details summary::-webkit-details-marker{display:none}
 .pl-t td{padding:8px 4px;text-align:center;border-top:1px solid var(--line)}.pl-y{color:#4cd07d;font-weight:900}.pl-n{color:var(--mut)}
 .pl-pay{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.pl-pay button{padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--sec);color:var(--ink,#fff);font:inherit;font-weight:800}.pl-pay button:last-child{grid-column:1/-1}
 .pl-x{padding:6px 0 0 0;margin:0;list-style:none}.pl-x li{padding:5px 0 5px 22px;position:relative}.pl-x li:before{content:'✕';position:absolute;left:0;color:var(--mut)}
+
+/* ПРЕВЬЮ 16.12.2026: экран открытой карты по образцу видео */
+.mc-top{display:flex;align-items:center;gap:12px;min-height:44px}
+.mc-top .t{font-size:20px}
+.mc-flip{display:block;width:100%;padding:0;border:0;background:transparent;perspective:1200px;cursor:pointer;text-align:left;color:inherit;font:inherit}
+.mc-flip .in{position:relative;transition:transform .55s cubic-bezier(.3,.8,.3,1);transform-style:preserve-3d}
+.mc-flip.on .in{transform:rotateY(180deg)}
+.mc-flip .cardv{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.mc-bk{position:absolute;inset:0;transform:rotateY(180deg);padding:0!important;justify-content:flex-start!important;gap:0}
+.mc-bk:before{display:none}
+.mc-bk .band{height:20%;background:#000;margin-top:6%}
+.mc-bk .bd{padding:4% 20px 0;display:flex;flex-direction:column;gap:4%;flex:1}
+.mc-bk .sig{display:flex;align-items:center;gap:10px}
+.mc-bk .sig i{flex:1;height:clamp(22px,7vw,32px);border-radius:6px;background:repeating-linear-gradient(135deg,#f2f2f5 0 6px,#dcdce2 6px 12px)}
+.mc-bk .sig b{background:#fff;color:#111;border-radius:6px;padding:4px 10px;letter-spacing:2px;font-size:clamp(13px,3.6vw,16px)}
+.mc-bk .pn{font-size:clamp(17px,5.4vw,24px);letter-spacing:2px;white-space:nowrap}
+.mc-bk .vt{font-size:11px;letter-spacing:1px;opacity:.85}
+.mc-frz{position:absolute;inset:0;border-radius:22px;background:rgba(210,225,255,.18);-webkit-backdrop-filter:blur(6px) saturate(.6);backdrop-filter:blur(6px) saturate(.6);display:grid;place-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.mc-frz span{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.45);border-radius:20px;padding:8px 14px;font-size:14px}
+.mc-hint{text-align:center;font-size:13px;color:var(--mut);margin-top:10px;min-height:34px;display:flex;align-items:center;justify-content:center}
+.mc-cpy{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--sec);color:var(--ink,#fff);border-radius:18px;padding:8px 14px;font:inherit;font-size:13px;cursor:pointer}
+.mc-sh{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:18px 16px;display:flex;flex-direction:column;gap:16px}
+.mc-act{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.mc-act button{display:flex;flex-direction:column;align-items:center;gap:7px;border:0;background:transparent;color:inherit;font:inherit;font-size:clamp(10px,2.9vw,12px);letter-spacing:-.2px;white-space:nowrap;cursor:pointer;padding:0}
+.mc-act i{width:clamp(48px,14vw,58px);height:clamp(48px,14vw,58px);border-radius:50%;display:grid;place-items:center;background:var(--sec);border:1px solid var(--sec2);transition:background .2s,transform .15s}
+.mc-act button:active i{transform:scale(.92)}
+@media (max-width:340px){.mc-act button{font-size:9px}}
+.mc-act button.on i{background:var(--acc);border-color:var(--acc2)}
+.mc-act button.on i svg{stroke:#fff}
+.mc-h{display:flex;justify-content:space-between;align-items:center;font-size:18px}
+.mc-st{color:var(--acc2);font-size:13px}
+@media (prefers-reduced-motion:reduce){.mc-flip .in{transition:none}}
 </style>
 <script>/* ===== 11.12.2026: внутри Telegram (@ugcard_bot) — на весь экран, как у «Плати по миру» ===== */
 (function(){var inTg=false;try{inTg=/tgWebApp/.test(location.hash)||/[?&]tg=1/.test(location.search)||!!window.TelegramWebviewProxy||sessionStorage.getItem('ug_tg')==='1';if(inTg)sessionStorage.setItem('ug_tg','1');}catch(e){}
@@ -1758,10 +1790,29 @@ const R = {
     if (V.open == null || !S.cards[V.open]) { const n = S.cards.length; return `${hdr}
     <div class="wrow"><div class="wstack">${S.cards.map((c,i) => `<button class="${i<n-1?'wpeek':'wlast'}" data-open="${i}" aria-label="Открыть ${TAR[c.tar||'prem'].n} •••• ${c.num.slice(-4)}">${cardV(maskOf(c), c.name, c)}</button>`).join('')}</div><button class="cadd" data-act="addCard" aria-label="Выпустить новую карту"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--acc2)" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
         <button class="rf-ban" data-go="ref" style="background-image:url(${REFIMG.hero})"><div><b>Приведи друга — до $${Math.max(...Object.values(REFB).map(x=>x.y))}</b><span>Друг получает бонус, а ты выплату на карту</span></div><span class="go">${ICO.go}</span></button>`; }
-    return `<div class="top" style="justify-content:space-between"><span style="font-size:20px">${tarCard().n}</span><button class="xb" data-act="closeCard" aria-label="Закрыть карту">✕</button></div>
-    <div class="wopen">${cardV(masked(), S.card.name)}</div>
+    const c = S.card, fr = !!c.frz, sh = !!V.mcBack;
+    const ic = d => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--acc2)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+    const pn = c.num.replace(/(.{4})/g,'$1 ').trim();
+    return `<div class="mc-top"><button class="back" data-act="closeCard" aria-label="Назад">${ICO.back}</button><span class="t">${tarCard().n}</span></div>
+    <div class="wopen"><button class="mc-flip${sh?' on':''}" data-act="mcFlip" aria-label="${sh?'Скрыть данные карты':'Показать данные карты'}"><div class="in">
+      <div style="position:relative">${cardV(masked(), c.name)}${fr?`<div class="mc-frz"><span>${ic('<path d="M12 2v20M4.5 6.5l15 11M19.5 6.5l-15 11"/>').replace('var(--acc2)','#fff')}Заморожена</span></div>`:''}</div>
+      <div class="cardv ${c.tar==='std'?'t-std':c.tar==='trav'?'t-trav':'t-prem'} mc-bk" aria-hidden="${!sh}"><div class="band"></div><div class="bd">
+        <div class="sig"><i></i><b>${sh?esc(c.cvv):'•••'}</b></div>
+        <div class="pn">${esc(pn)}</div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:auto;padding-bottom:16px"><span class="vt">СРОК ${esc(c.exp)}</span><span>VISA</span></div></div></div>
+    </div></button></div>
+    <div class="mc-hint">${fr?'Карта заморожена — платежи приостановлены':sh?`<button class="mc-cpy" data-copy="${esc(c.num)}">${ICO.copy}Скопировать номер</button>`:'Нажми на карту — покажет номер и CVV'}</div>
+    <div class="mc-sh">
+      <div class="mc-act">
+        <button data-go="topup">${'<i>'+ic('<path d="M12 5v14M5 12h14"/>')+'</i>'}Пополнить</button>
+        <button class="${fr?'on':''}" data-act="mcFrz">${'<i>'+ic(fr?'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/>':'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>')+'</i>'}${fr?'Разморозить':'Заморозить'}</button>
+        <button class="${sh?'on':''}" data-act="mcFlip">${'<i>'+ic(sh?'<path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a16 16 0 0 1-3 3.4M6.6 6.6C4.3 8.1 3 12 3 12s4 6 9 6c1.6 0 3-.4 4.3-1.1"/>':'<path d="M2.5 12S6.5 5.5 12 5.5 21.5 12 21.5 12 17.5 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>')+'</i>'}${sh?'Скрыть':'Реквизиты'}</button>
+        <button data-copy="${esc(c.num)}">${'<i>'+ic('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/>')+'</i>'}Номер</button>
+      </div>
+      <div><div class="mc-h" style="margin-bottom:6px"><span>Баланс</span><span style="font-size:24px">${usd(c.bal||0)}</span></div></div>
+    </div>
     <div class="box"><div style="font-size:20px;margin-bottom:4px">Данные карты</div>${reqHTML()}</div>
-    ${S.log.length ? `<div class="box" style="padding:6px 16px"><div class="item" style="justify-content:space-between;padding:8px 0 4px"><span>Последние операции</span><button class="copy" data-go="hist">Все</button></div>${S.log.slice().reverse().slice(0,2).map(opRow).join('')}</div>` : ''}
+    ${S.log.length ? `<div class="box" style="padding:6px 16px"><div class="item" style="justify-content:space-between;padding:8px 0 4px"><span>Операции по карте</span><button class="copy" data-go="hist">Все</button></div>${S.log.slice().reverse().slice(0,4).map(opRow).join('')}</div>` : ''}
     <button class="box item" data-go="gym" style="width:100%;text-align:left;cursor:pointer">${ICO.gym}<div style="flex:1"><div>Universal Gym · ${gymSub()}</div><div class="sm mut">Открыть Universal Gym</div></div><span class="go" style="width:40px;height:40px">${ICO.go}</span></button>`; },
 
   hist: () => `
@@ -1971,7 +2022,9 @@ const ACT = {
       V.busy = false; V.err = 'Не получилось подтвердить номер. Попробуй ещё раз'; render(); }); },
   kyc: () => { S.kyc = true; save(); go('issue3'); },
   promo: () => { V.promo = ($('promo').value||'').trim().toUpperCase(); V.promoOk = V.promo === CFG.promo; render(); },
-  closeCard: () => closeCard(),
+  closeCard: () => { V.mcBack = false; closeCard(); },
+  mcFlip: () => { V.mcBack = !V.mcBack; const f = document.querySelector('.mc-flip'); if (f) f.classList.toggle('on', V.mcBack); setTimeout(() => { const y = window.scrollY; render(); window.scrollTo(0, y); }, RM() ? 0 : 520); },
+  mcFrz: () => { S.card.frz = !S.card.frz; if (S.card.frz) V.mcBack = false; save(); const y = window.scrollY; render(); window.scrollTo(0, y); },
   addCard: () => { V.tar = 'prem'; V.promo = ''; V.promoOk = false; go('issue1'); },
   payIssue: () => {
     const off = V.promoOk ? CFG.promoOff : 0, sum = tarSel().p - off, tk = TAR[V.tar] ? V.tar : 'prem';
@@ -2023,7 +2076,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 10000000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.12-22';
+const UG_VER = '2026.12.16-1';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
