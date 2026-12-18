@@ -117,7 +117,7 @@ input.fin:focus-visible{outline:none}
 .cardv.t-plast:not(.mc-bk)>.cbal{position:absolute;top:57%;left:0;padding-left:inherit}
 .cardv.t-plast:not(.mc-bk) .ft>span:first-child{visibility:hidden}
 .cardv.t-plast.mc-bk{background-image:var(--vbg2)}
-.cardv.t-prem,.tc-img.t-prem{background-image:var(--pbg)} .cardv.t-trav,.tc-img.t-trav{background-image:var(--tbg)} .cardv.t-trav *{color:#fff!important;text-shadow:0 1px 4px rgba(0,45,45,.55)}
+.cardv.t-prem,.tc-img.t-prem{background-image:var(--pbg)} .cardv.t-trav,.tc-img.t-trav{background-image:var(--tbg)} .cardv.t-trav *{color:#fff!important;text-shadow:0 1px 4px rgba(0,45,45,.55)} .cardv.t-trav .sig b,.cardv.t-trav .cvvb{color:#111!important;text-shadow:none!important}
 .tcard{display:block;width:100%;text-align:left;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px;overflow:hidden}
 .tcard.on{border-color:var(--acc2);box-shadow:0 0 0 1px var(--acc2) inset}
 .tc-top{display:flex;gap:10px;align-items:flex-start}
@@ -2092,7 +2092,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 10000000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.16-8';
+const UG_VER = '2026.12.18-1';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
