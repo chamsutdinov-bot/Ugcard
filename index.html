@@ -356,13 +356,12 @@ document.documentElement.style.setProperty('--gbg', `url(${GYMBG})`);
 const cardV = (num, name, c = S.card) => `<div class="cardv ${c ? (c.tar==='std' ? 't-std' : c.tar==='trav' ? 't-trav' : c.tar==='plast' ? 't-plast' : 't-prem') : ''}"><div style="display:flex;justify-content:space-between"><img class="ug" src="${LOGOC}" alt="UG" draggable="false"><div class="tagc">${c && (c.tar==='prem' || c.tar==='std' || c.tar==='trav') ? '' : `<span class="chip">Для всего</span>`}</div></div>${c && c.id ? `<div class="cbal"><div class="bal">${usd(c.bal||0)}</div><div class="l4">•••• ${esc(c.l4||'••••')}</div></div>` : `<div class="num">${num}</div>`}<div class="ft"><span>${c && c.tar==='prem' ? 'Premium Gold' : c && c.tar==='std' ? 'Для подписок' : c && c.tar==='trav' ? 'Моё путешествие' : esc(name)}</span><span>VISA</span></div></div>`;
 const TAR = { std:{ n:'UG Подписки', d:'Для оплаты подписок и сервисов: музыка, кино, ИИ, игры', p:2990, base:1650, fee:0, tx:0.25, rate:101.38 }, trav:{ n:'Моё путешествие', d:'Для поездок: отели, такси, подписки', p:3990, base:1650, fee:0, tx:0.25, rate:95.47 }, prem:{ n:'Золотая Премиум', d:'Для всего: подписки, покупки, поездки. Лучший курс, без комиссий', p:9900, base:1650, fee:0, tx:0, rate:90.4 }, plast:{ n:'VIP пластиковая', d:'Пластиковая карта — платить в магазинах без телефона. Лучший курс, без комиссий', p:18600, base:1650, fee:0, tx:0, rate:90.4 } }; const tarSel = () => TAR[V.tar] || TAR.prem;
 /* 19.12.2026: адрес доставки пластиковой карты — латиницей (эмитент печатает латинскими буквами) */
-const COUNTRIES = [['RU','Россия'],['KZ','Казахстан'],['BY','Беларусь'],['AM','Армения'],['GE','Грузия'],['UZ','Узбекистан'],['KG','Киргизия'],['AZ','Азербайджан'],['TR','Турция'],['AE','ОАЭ'],['TH','Таиланд'],['RS','Сербия'],['CY','Кипр'],['ME','Черногория'],['ID','Индонезия'],['VN','Вьетнам'],['CN','Китай'],['SA','Саудовская Аравия'],['EG','Египет'],['IL','Израиль'],['DE','Германия'],['US','США']];
 const ADR_F = [['full_name','Получатель (латиницей)','Ivan Ivanov','name'],['phone','Телефон получателя','+7 999 123-45-67','tel'],['city','Город (латиницей)','Moscow','address-level2'],['postal_code','Индекс','125009','postal-code'],['address_line','Улица, дом, квартира (латиницей)','Tverskaya 7, kv 12','street-address']];
-const ADRF = () => { const a = V.adr || (V.adr = { country: 'RU', phone: S.ph || '' }); const bad = V.adrBad || [];
+const ADRF = () => { const a = V.adr || (V.adr = { country: 'RU', phone: S.ph || '' }); a.country = 'RU'; /* доставка только по России */ const bad = V.adrBad || [];
   const fld = ([k, l, ph, ac]) => `<div class="fld"><label class="sm mut" for="a_${k}">${l}</label><input class="f" id="a_${k}" data-adr="${k}" value="${esc(a[k]||'')}" placeholder="${ph}" autocomplete="${ac}"${k==='phone'?' inputmode="tel"':k==='postal_code'?' inputmode="numeric"':''}${bad.includes(k)?' style="border-color:var(--acc2)"':''}></div>`;
   return `<div class="box" style="display:flex;flex-direction:column;gap:10px"><div style="font-size:20px">Адрес доставки</div><div class="sm mut">Латинскими буквами — так его напечатают на конверте</div>
     ${fld(ADR_F[0])}${fld(ADR_F[1])}
-    <div class="fld"><label class="sm mut" for="a_country">Страна</label><select class="f" id="a_country" data-adr="country">${COUNTRIES.map(([c,n]) => `<option value="${c}"${a.country===c?' selected':''}>${n}</option>`).join('')}</select></div>
+    <div class="row" style="border:0;padding:0"><span class="mut">Страна</span><span>Россия</span></div>
     ${fld(ADR_F[2])}${fld(ADR_F[3])}${fld(ADR_F[4])}</div>`; };
 const adrCheck = () => { const a = V.adr || {}, bad = [], lat = v => /^[A-Za-z0-9 .,'\/#-]+$/.test(String(v||'').trim());
   if (!lat(a.full_name) || String(a.full_name).trim().length < 2) bad.push('full_name');
@@ -2164,7 +2163,7 @@ document.addEventListener('input', e => { if (e.target.dataset && e.target.datas
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 document.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.adr) V.adr = Object.assign(V.adr || {}, { [e.target.dataset.adr]: e.target.value }); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.19-8';
+const UG_VER = '2026.12.19-9';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
