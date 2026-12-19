@@ -316,11 +316,13 @@ const ICO = {
   copy:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9799a8" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>',
   ok:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d4566e" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>'
 };
-/* Демо-настройки: цены и курс условные, пока Aura не назвала тарифы */
+/* Настройки: промокод и бонусы Universal Gym */
 const CFG = { issue:1990, base:1390, rate:95.0, baseRate:92.5, topFee:0.02, promo:'UG2026', promoOff:500, ugOff:30, ugFreeMonths:6, ugUrl:'https://universalgym.github.io/' };
-const KEY='ugcard_demo_v1';
-const fresh = () => ({ card:null, cards:[], ci:0, kyc:false, bal:0, log:[] });
-let S; try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch(e) { S = fresh(); }
+const KEY='ugcard_v2'; /* 19.12.2026: карты настоящие (Aura, тестовый режим) — демо-карты не переносим */
+const fresh = () => ({ card:null, cards:[], ci:0, kyc:false, bal:0, log:[], lat:{} });
+let S; try { S = JSON.parse(localStorage.getItem(KEY)); } catch(e) {}
+if (!S) { S = fresh(); try { const o = JSON.parse(localStorage.getItem('ugcard_demo_v1')) || {}; ['tok','ph','th','ref','refBy','agree'].forEach(k => { if (o[k] !== undefined) S[k] = o[k]; }); localStorage.removeItem('ugcard_demo_v1'); } catch(e) {} }
+if (!S.lat) S.lat = {};
 if (!Array.isArray(S.cards)) { S.cards = S.card ? [Object.assign(S.card, { bal: S.card.bal != null ? S.card.bal : (S.bal||0) })] : []; S.ci = 0; }
 S.ci = Math.min(S.ci||0, Math.max(0, S.cards.length-1)); S.card = S.cards[S.ci] || null;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} if (window.__ugPush) window.__ugPush(); };
@@ -350,28 +352,31 @@ document.documentElement.style.setProperty('--pbg', `url(${PREMBG})`); document.
 document.documentElement.style.setProperty('--tbg', `url(${TRAVBG})`); document.documentElement.style.setProperty('--tbg2', `url(${TRAVBG2})`);
 document.documentElement.style.setProperty('--sbg', `url(${typeof SUBBG!=='undefined'?SUBBG:CARDBG})`); document.documentElement.style.setProperty('--sbg2', `url(${SUBBG2})`);
 document.documentElement.style.setProperty('--gbg', `url(${GYMBG})`);
-const cardV = (num, name, c = S.card) => `<div class="cardv ${c ? (c.tar==='std' ? 't-std' : c.tar==='trav' ? 't-trav' : c.tar==='plast' ? 't-plast' : 't-prem') : ''}"><div style="display:flex;justify-content:space-between"><img class="ug" src="${LOGOC}" alt="UG" draggable="false"><div class="tagc">${c && (c.tar==='prem' || c.tar==='std' || c.tar==='trav') ? '' : `<span class="chip">Для всего</span>`}</div></div>${c && c.num ? `<div class="cbal"><div class="bal">${usd(c.bal||0)}</div><div class="l4">•••• ${c.num.slice(-4)}</div></div>` : `<div class="num">${num}</div>`}<div class="ft"><span>${c && c.tar==='prem' ? 'Premium Gold' : c && c.tar==='std' ? 'Для подписок' : c && c.tar==='trav' ? 'Моё путешествие' : esc(name)}</span><span>VISA</span></div></div>`;
+const cardV = (num, name, c = S.card) => `<div class="cardv ${c ? (c.tar==='std' ? 't-std' : c.tar==='trav' ? 't-trav' : c.tar==='plast' ? 't-plast' : 't-prem') : ''}"><div style="display:flex;justify-content:space-between"><img class="ug" src="${LOGOC}" alt="UG" draggable="false"><div class="tagc">${c && (c.tar==='prem' || c.tar==='std' || c.tar==='trav') ? '' : `<span class="chip">Для всего</span>`}</div></div>${c && c.id ? `<div class="cbal"><div class="bal">${usd(c.bal||0)}</div><div class="l4">•••• ${esc(c.l4||'••••')}</div></div>` : `<div class="num">${num}</div>`}<div class="ft"><span>${c && c.tar==='prem' ? 'Premium Gold' : c && c.tar==='std' ? 'Для подписок' : c && c.tar==='trav' ? 'Моё путешествие' : esc(name)}</span><span>VISA</span></div></div>`;
 const TAR = { std:{ n:'UG Подписки', d:'Для оплаты подписок и сервисов: музыка, кино, ИИ, игры', p:2990, base:1650, fee:0, tx:0.25, rate:94.2 }, trav:{ n:'Моё путешествие', d:'Для поездок: отели, такси, подписки', p:3990, base:1650, fee:0, tx:0.25, rate:91.7 }, prem:{ n:'Золотая Премиум', d:'Для всего: подписки, покупки, поездки. Лучший курс, без комиссий', p:9900, base:1650, fee:0, tx:0, rate:89.2 }, plast:{ n:'VIP пластиковая', d:'Пластиковая карта — платить в магазинах без телефона. Лучший курс, без комиссий', p:18600, base:1650, fee:0, tx:0, rate:89.2 } }; const tarSel = () => TAR[V.tar] || TAR.prem;
 const tarCard = () => TAR[(S.card && S.card.tar) || 'prem'];
 const feeTxt = t => t.fee ? `+${Math.round(t.fee*100)}%` : 'без комиссии';
 const txTxt = t => t.tx ? `$${t.tx.toFixed(2)}` : 'бесплатно'; const svcTxt = t => `${rub(t.p)} в год`;
 const topupRub = a => a * tarCard().rate * (1 + tarCard().fee);
 const gymSub = () => !S.card ? 'Купи карту UG — скидка '+CFG.ugOff+'% и '+CFG.ugFreeMonths+' месяцев подписки' : (S.log.some(l=>l.t==='top') ? 'подписка '+CFG.ugFreeMonths+' мес. активирована' : 'скидка '+CFG.ugOff+'% активирована');
-const opRow = l => `<div class="row sm"><span><span>${l.t==='top'?'Пополнение по СБП':'Выпуск карты'}</span><br><span class="mut">${l.d}</span></span><span>${l.t==='top'?'+'+usd(l.usd):'−'+rub(l.rub)}</span></div>`;
+const opRow = l => `<div class="row sm"><span><span>${l.t==='top'?'Пополнение по СБП':'Выпуск карты'}</span><br><span class="mut">${l.d}</span></span><span>${l.t==='top'?'+'+usd(l.usd):(l.rub?'−'+rub(l.rub):'тест')}</span></div>`;
 const TABS = ['card','hist','support','profile'];
 const tabbar = () => `<div class="dock"><button class="btn sbpb" data-go="topup"><img src="${SBP}" alt="" class="sbpi">Пополнить</button><nav class="tabs2">${[['card','Главная','<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'],['hist','История','<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'],['support','Поддержка','<path d="M5 5h14v10H9l-4 4z"/>'],['profile','Профиль','<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>']].map(([k,t,ic])=>`<button class="${V.scr===k?'on':''}" data-go="${k}" aria-label="${t}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><span>${t}</span></button>`).join('')}</nav></div>`;
 const cardFlip = () => `<button class="flip" data-act="flip" aria-label="Показать данные карты"><div class="inner">${cardV(masked(), S.card.name)}<div class="cardv back${S.card && S.card.tar==='std' ? ' t-std' : ''}" aria-hidden="true"><div class="band"></div><div class="cvvl"><span class="sm">CVV</span><span class="cvvb">•••</span></div><div class="ft"><span>UG</span><span>VISA</span></div></div></div></button>`;
+const crOf = c => (V.cr && c && V.cr.id === c.id) ? V.cr : null;
 const reqHTML = () => {
+  const cr = crOf(S.card);
   const f = (label, val, copy=true) => `<div class="fld"><div class="sm mut">${label}</div><div class="fv"><span style="${copy?'':'color:var(--mut)'}">${esc(val)}</span>${copy?`<button class="cp" data-copy="${esc(val)}" aria-label="Копировать ${label}">${ICO.copy}</button>`:''}</div></div>`;
-  const lat = S.card.latin || '';
-  return `${f('Номер карты', S.card.num.replace(/(.{4})/g,'$1 ').trim())}
-    <div class="grid2">${f('Срок', S.card.exp.replace('/',' / '))}${f('CVV', S.card.cvv)}</div>
+  const lat = S.lat[S.card.id] || '';
+  return `${cr ? f('Номер карты', cr.number.replace(/\s/g,'').replace(/(.{4})/g,'$1 ').trim()) : f('Номер карты', '•••• •••• •••• ' + (S.card.l4||'••••'), false)}
+    <div class="grid2">${f('Срок', cr ? String(cr.expiry).replace('/',' / ') : '•• / ••', !!cr)}${f('CVV', cr ? (cr.cvv||'—') : '•••', !!cr)}</div>
+    ${cr ? '' : `<button class="btn2" data-act="mcFlip">${S.card.st==='pending' ? 'Карта выпускается…' : 'Показать номер, срок и CVV'}</button>`}
     <div style="font-size:17px;margin-top:4px">Биллинговый адрес <span class="sm mut">— для оплаты на сайтах</span></div>
     <div class="fld"><label class="sm mut" for="lat">Имя латиницей</label><div class="fv"><input id="lat" class="fin" value="${esc(lat)}" placeholder="Ivan Ivanov" autocomplete="off" autocapitalize="words"><button class="cp" data-act="copyLat" aria-label="Копировать имя">${ICO.copy}</button></div></div>
     <div class="grid2">${f('Страна', 'выдаст Aura', false)}${f('Город', 'выдаст Aura', false)}</div><div class="grid2" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">${f('Адрес', 'выдаст Aura', false)}${f('Индекс', '—', false)}</div>`;
 };
-const bindLat = () => { const inp = $('lat'); if (!inp) return; inp.addEventListener('input', () => { S.card.latin = inp.value.replace(/[^A-Za-z \-']/g,''); if (inp.value !== S.card.latin) inp.value = S.card.latin; save(); }); };
-const maskOf = c => c ? c.num.slice(0,4)+' '+c.num.slice(4,6)+'•• •••• '+c.num.slice(-4) : '•••• •••• •••• ••••';
+const bindLat = () => { const inp = $('lat'); if (!inp) return; inp.addEventListener('input', () => { const v = inp.value.replace(/[^A-Za-z \-']/g,''); S.lat[S.card.id] = v; if (inp.value !== v) inp.value = v; save(); }); };
+const maskOf = c => c ? '•••• •••• •••• ' + (c.l4||'••••') : '•••• •••• •••• ••••';
 const masked = () => maskOf(S.card);
 
 const PAYQ = () => `<details class="row" style="display:block"><summary style="cursor:pointer;list-style:none">Как привязать к Apple Pay и Google Pay?</summary><div class="sm mut" style="padding-top:8px;font-weight:700">Пошаговые инструкции для Apple Pay, Google Pay и оплаты в App Store:</div><div class="pl-pay"><button data-act="pay_apple">Apple Pay</button><button data-act="pay_google">Google Pay</button><button data-act="pay_store">App Store</button></div></details>`;
@@ -1696,7 +1701,7 @@ const R = {
       <div class="row"><span class="mut">Курс</span><span>$1 = ${t.rate.toFixed(2)} ₽</span></div>
       <div class="row"><span class="mut">Комиссия пополнения</span><span class="wr">${feeTxt(t)}</span></div>
       <div class="row"><span class="mut">Каждая операция*</span><span class="wr">${txTxt(t)}</span></div>       <div class="row" style="border:0"><span class="mut">Обслуживание</span><span class="wr">1-й год включён</span></div>       <div class="row" style="border:0"><span class="mut">Продление через год</span><span class="wr">${svcTxt(t)}</span></div></div>`; }).join('')}
-    <div class="note">* в том числе отклонённые и предварительные списания.<br>Демо-цифры. Финальные тарифы — после договора с платформой карт.</div>`,
+    <div class="note">* в том числе отклонённые и предварительные списания.</div>`,
 
   issue1: () => `
     ${top(S.card?'card':'home')}
@@ -1709,7 +1714,7 @@ const R = {
       <div class="tc-top"><div class="tc-txt"><div class="tc-chips"><span>Visa</span><span>Пластик</span></div><div class="tc-n">VIP</div><div class="tc-d">Платить без телефона</div></div>
       <div class="tc-img t-plast"><img src="${LOGOC}" alt=""><svg class="nfc" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-label="Бесконтактная оплата"><path d="M8.5 9a4.5 4.5 0 0 1 0 6"/><path d="M11.5 6.5a8 8 0 0 1 0 11"/><path d="M14.5 4a11.5 11.5 0 0 1 0 16"/><path d="M5.5 11.2a1.5 1.5 0 0 1 0 1.6"/></svg></div></div>
       <div class="tc-bot"><div><b>${rub(TAR.plast.p)}</b><span>Выпуск</span></div><div><b>${TAR.plast.rate.toFixed(2)} ₽</b><span>Курс $1</span></div><div><b>Есть</b><span>Доставка</span></div></div></button>
-    <div class="note" style="margin-top:14px">Нажми на карту — откроются условия и возможности.<br>Демо-цены. Настоящие — после договора с Aura</div>`,
+    <div class="note" style="margin-top:14px">Нажми на карту — откроются условия и возможности.</div>`,
 
   tdet: () => {
     const k = V.tar || 'prem', P = k === 'plast', t = P ? null : TAR[k];
@@ -1773,7 +1778,7 @@ const R = {
     <h1>Проверка паспорта</h1>
     <div class="mut" style="font-weight:700">Один раз. Нужна по закону, чтобы пополнять карту рублями.</div>
     ${[['Фото паспорта','Разворот с фотографией'],['Селфи','Лицо в кадре, без очков'],['Проверка','Обычно несколько минут']].map((x,i)=>`<div class="box item"><div class="ic">${i+1}</div><div><div>${x[0]}</div><div class="sm mut">${x[1]}</div></div></div>`).join('')}
-    <div class="bottom"><div class="note">В демо фото не нужно — проверка проходит сразу</div><button class="btn" data-act="kyc">Пройти проверку</button></div>`,
+    <div class="bottom">${S.test?'<div class="note">Тестовый режим: фото не нужно — проверка проходит сразу</div>':''}<button class="btn" data-act="kyc">Пройти проверку</button></div>`,
 
   issue3: () => {
     const off = V.promoOk ? CFG.promoOff : 0;
@@ -1789,7 +1794,7 @@ const R = {
     <div class="item"><input class="f" id="promo" placeholder="${CFG.promo}" value="${esc(V.promo)}" autocomplete="off" autocapitalize="characters"><button class="btn2" style="width:120px;flex:none" data-act="promo">Применить</button></div>
     ${V.promo && !V.promoOk ? '<div class="sm" style="color:var(--acc2)">Такого промокода нет</div>' : ''}
     <div class="box item" style="border-color:var(--acc2)"><div class="ic" style="background:#fff"><img src="${SBP}" alt="СБП" style="height:28px;width:auto"></div><div><div>Оплата через СБП</div><div class="sm mut">Откроется приложение твоего банка</div></div></div>
-    <div class="bottom"><button class="btn sbpb" data-act="payIssue"><img src="${SBP}" alt="" class="sbpi">Оплатить ${rub(tarSel().p-off)}</button></div>`;
+    <div class="bottom">${S.test?'<div class="note">Тестовый режим: оплата не списывается, карта выпускается в тестовой сети</div>':''}${V.err?`<div class="sm" style="color:var(--acc2)">${esc(V.err)}</div>`:''}<button class="btn sbpb" data-act="payIssue"${V.busy?' disabled':''}><img src="${SBP}" alt="" class="sbpi">${V.busy?'Выпускаем карту…':S.test?'Выпустить тестовую карту':'Оплатить '+rub(tarSel().p-off)}</button></div>`;
   },
 
   issue4: () => `
@@ -1802,28 +1807,28 @@ const R = {
     <div class="dock solo"><button class="btn" data-go="topup">Пополнить карту</button></div>`,
 
   card: () => {
-    const hdr = `<div class="top"><span style="font-size:24px" class="mut">UG КАРТА</span></div>`;
+    const hdr = `<div class="top"><span style="font-size:24px" class="mut">UG КАРТА</span>${S.test?'<span class="demo">Тестовый режим</span>':''}</div>`;
     if (V.open == null || !S.cards[V.open]) { const n = S.cards.length; return `${hdr}
-    <div class="wrow"><div class="wstack">${S.cards.map((c,i) => `<button class="${i<n-1?'wpeek':'wlast'}" data-open="${i}" aria-label="Открыть ${TAR[c.tar||'prem'].n} •••• ${c.num.slice(-4)}">${cardV(maskOf(c), c.name, c)}</button>`).join('')}</div><button class="cadd" data-act="addCard" aria-label="Выпустить новую карту"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--acc2)" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <div class="wrow"><div class="wstack">${S.cards.map((c,i) => `<button class="${i<n-1?'wpeek':'wlast'}" data-open="${i}" aria-label="Открыть ${TAR[c.tar||'prem'].n} •••• ${esc(c.l4||'')}">${cardV(maskOf(c), c.name, c)}</button>`).join('')}</div><button class="cadd" data-act="addCard" aria-label="Выпустить новую карту"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--acc2)" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
         <button class="rf-ban" data-go="ref" style="background-image:url(${REFIMG.hero})"><div><b>Приведи друга — до $${Math.max(...Object.values(REFB).map(x=>x.y))}</b><span>Друг получает бонус, а ты выплату на карту</span></div><span class="go">${ICO.go}</span></button>`; }
     const c = S.card, fr = !!c.frz, sh = !!V.mcBack;
     const ic = d => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--acc2)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-    const pn = c.num.replace(/(.{4})/g,'$1 ').trim();
-    return `<div class="mc-top"><button class="back" data-act="closeCard" aria-label="Назад">${ICO.back}</button><span class="t">${tarCard().n}</span></div>
+    const cr = crOf(c), pn = cr ? cr.number.replace(/\s/g,'').replace(/(.{4})/g,'$1 ').trim() : '•••• •••• •••• ' + (c.l4||'••••');
+    return `<div class="mc-top"><button class="back" data-act="closeCard" aria-label="Назад">${ICO.back}</button><span class="t">${tarCard().n}</span>${S.test?'<span class="demo">Тест</span>':''}</div>
     <div class="wopen"><button class="mc-flip${sh?' on':''}" data-act="mcFlip" aria-label="${sh?'Скрыть данные карты':'Показать данные карты'}"><div class="in">
       <div style="position:relative">${cardV(masked(), c.name)}${fr?`<div class="mc-frz"><span>${ic('<path d="M12 2v20M4.5 6.5l15 11M19.5 6.5l-15 11"/>').replace('var(--acc2)','#fff')}Заморожена</span></div>`:''}</div>
       <div class="cardv ${c.tar==='std'?'t-std':c.tar==='trav'?'t-trav':c.tar==='plast'?'t-plast':'t-prem'} mc-bk" aria-hidden="${!sh}"><div class="band"></div><div class="bd">
-        <div class="sig"><i></i><b>${sh?esc(c.cvv):'•••'}</b></div>
+        <div class="sig"><i></i><b>${sh&&cr?esc(cr.cvv||''):'•••'}</b></div>
         <div class="pn">${esc(pn)}</div>
-        <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:auto;padding-bottom:16px"><span class="vt">СРОК ${esc(c.exp)}</span><span>VISA</span></div></div></div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:auto;padding-bottom:16px"><span class="vt">СРОК ${cr?esc(cr.expiry):'••/••'}</span><span>VISA</span></div></div></div>
     </div></button></div>
-    <div class="mc-hint">${fr?'Карта заморожена — платежи приостановлены':sh?`<button class="mc-cpy" data-copy="${esc(c.num)}">${ICO.copy}Скопировать номер</button>`:'Нажми на карту — покажет номер и CVV'}</div>
+    <div class="mc-hint">${c.st==='pending'?'Карта выпускается — обычно несколько минут':fr?'Карта заморожена — платежи приостановлены':sh&&cr?`<button class="mc-cpy" data-copy="${esc(cr.number.replace(/\s/g,''))}">${ICO.copy}Скопировать номер</button>`:'Нажми на карту — покажет номер и CVV'}</div>
     <div class="mc-sh">
       <div class="mc-act">
         <button data-go="topup">${'<i>'+ic('<path d="M12 5v14M5 12h14"/>')+'</i>'}Пополнить</button>
         <button class="${fr?'on':''}" data-act="mcFrz">${'<i>'+ic(fr?'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/>':'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>')+'</i>'}${fr?'Разморозить':'Заморозить'}</button>
         <button class="${sh?'on':''}" data-act="mcFlip">${'<i>'+ic(sh?'<path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a16 16 0 0 1-3 3.4M6.6 6.6C4.3 8.1 3 12 3 12s4 6 9 6c1.6 0 3-.4 4.3-1.1"/>':'<path d="M2.5 12S6.5 5.5 12 5.5 21.5 12 21.5 12 17.5 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>')+'</i>'}${sh?'Скрыть':'Реквизиты'}</button>
-        <button data-copy="${esc(c.num)}">${'<i>'+ic('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/>')+'</i>'}Номер</button>
+        <button ${cr?`data-copy="${esc(cr.number.replace(/\s/g,''))}"`:'data-act="mcFlip"'}>${'<i>'+ic('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/>')+'</i>'}Номер</button>
       </div>
       <div><div class="mc-h" style="margin-bottom:6px"><span>Баланс</span><span style="font-size:24px">${usd(c.bal||0)}</span></div></div>
     </div>
@@ -1834,7 +1839,7 @@ const R = {
   hist: () => `
     <div class="top"><span style="font-size:24px">История</span></div>
     ${S.log.length ? `<div class="box" style="padding:6px 16px">${S.log.slice().reverse().map(opRow).join('')}</div>` : '<div class="box mut">Операций пока нет</div>'}
-    <div class="note">Демо: здесь только выпуск и пополнения. Покупки (например, Claude, ChatGPT) появятся с настоящей картой</div>`,
+    ${S.test?'<div class="note">Тестовый режим: карты и деньги ненастоящие</div>':''}`,
 
   support: () => `
     <div class="top"><span style="font-size:24px">Поддержка</span></div>
@@ -1846,9 +1851,9 @@ const R = {
   profile: () => `
     <div class="top"><span style="font-size:24px">Профиль</span></div>
     <div class="box" style="padding:4px 16px">
-      <div class="row"><span class="mut">Имя</span><span>${esc(S.card.name)}</span></div>
+      <div class="row"><span class="mut">Телефон</span><span>${esc(S.ph||'—')}</span></div>
       <div class="row"><span class="mut">Проверка паспорта</span><span>${S.kyc?'пройдена':'не пройдена'}</span></div>
-      <div class="row"><span class="mut">Карта</span><span>•••• ${S.card.num.slice(-4)}</span></div>
+      <div class="row"><span class="mut">Карта</span><span>•••• ${esc(S.card.l4||'••••')}</span></div>
     </div>
     <button class="box item" data-go="gym" style="width:100%;text-align:left;cursor:pointer">${ICO.gym}<div style="flex:1"><div>Бонусы Universal Gym</div><div class="sm mut">${gymSub()}</div></div><span class="go" style="width:40px;height:40px">${ICO.go}</span></button>
     <div class="box"><div style="font-size:18px;margin-bottom:12px">Тема</div>
@@ -1858,7 +1863,7 @@ const R = {
     </div></div>
     <div class="box" style="padding:4px 16px">${[['data-go="tariffs"','Тарифы и комиссии'],['href="oferta.html"','Оферта'],['href="privacy.html"','Конфиденциальность'],['href="consent.html"','Согласие на обработку данных'],['href="oferta.html#rules"','Правила карты']].map(([a,t],i,arr)=>`${a.startsWith('href')?`<a class="row pf-l" ${a} style="width:100%;text-decoration:none;${i===arr.length-1?'border:0;':''}"><span>${t}</span><span class="mut">›</span></a>`:`<button class="row pf-l" ${a} style="width:100%;${i===arr.length-1?'border:0;':''}"><span>${t}</span><span class="mut">›</span></button>`}`).join('')}</div>
     <button class="btn2" data-go="home">Выйти на главный экран</button>
-    <button class="btn2" data-act="reset">Сбросить демо</button>`,
+    <button class="btn2" data-act="reset">Выйти из аккаунта</button>`,
 
   topup: () => {
     const r = topupRub(V.amt);
@@ -1867,9 +1872,9 @@ const R = {
     <h1>Сколько положить?</h1>
     <div class="box"><div class="lbl">НА КАРТУ</div><div class="big">$ ${V.amt}</div><div class="mut">≈ ${rub(r)} · курс ${tarCard().rate.toFixed(2)} ₽ за $1 ${tarCard().fee ? '+ '+Math.round(tarCard().fee*100)+'%' : '· без комиссии'}</div></div>
     <div class="grid4">${[20,50,100,200].map(a=>`<button class="chip ${V.amt===a?'on':''}" data-amt="${a}">$${a}</button>`).join('')}</div>
-    <label class="sm mut" for="amt">Своя сумма, $ (от 10)</label>
+    <label class="sm mut" for="amt">Своя сумма, $ (от 15)</label>
     <input class="f" id="amt" inputmode="decimal" placeholder="Например, 35" autocomplete="off">
-    <div class="bottom"><div class="note">Итоговая сумма в рублях видна до оплаты. Демо: деньги не списываются</div><button class="btn sbpb" data-act="payTop"><img src="${SBP}" alt="" class="sbpi">Оплатить ${rub(r)}</button></div>`;
+    <div class="bottom"><div class="note">${S.test?'Тестовый режим: рубли не списываются, на карту приходят тестовые доллары':'Итоговая сумма в рублях видна до оплаты'}</div>${V.err?`<div class="sm" style="color:var(--acc2)">${esc(V.err)}</div>`:''}<button class="btn sbpb" data-act="payTop"${V.busy?' disabled':''}><img src="${SBP}" alt="" class="sbpi">${V.busy?'Пополняем…':S.test?'Пополнить $ '+V.amt+' (тест)':'Оплатить '+rub(r)}</button></div>`;
   },
 
   gym: () => {
@@ -1888,7 +1893,7 @@ const R = {
       <div class="row"><span class="mut">Подписка ${CFG.ugFreeMonths} месяцев</span><span>${topped?'до '+till(CFG.ugFreeMonths):'после пополнения'}</span></div>
     </div>
     ${!topped?`<button class="btn2" data-go="topup">Пополнить карту — получить ${CFG.ugFreeMonths} месяцев</button>`:''}
-    <div class="bottom"><a class="btn" href="${CFG.ugUrl}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center">Открыть тренировки</a><div class="note">Демо: так будет выглядеть Universal Gym после перехода. Размер подарка ещё решим</div></div>`;
+    <div class="bottom"><a class="btn" href="${CFG.ugUrl}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center">Открыть тренировки</a><div class="note">Размер подарка ещё решим</div></div>`;
   },
   admin: () => {
     const now = Date.now(), lim = {today:864e5, week:7*864e5, month:30*864e5}[V.per];
@@ -1904,8 +1909,8 @@ const R = {
     <div class="grid2"><div class="box"><div class="lbl">КАРТ ВЫПУЩЕНО</div><div style="font-size:32px">${cards.length}</div></div><div class="box"><div class="lbl">ПОПОЛНЕНИЙ</div><div style="font-size:32px">${tops.length}</div><div class="sm mut">на ${rub(tops.reduce((s,l)=>s+l.rub,0))}</div></div></div>
     <div class="box"><div style="margin-bottom:12px">Заработок по дням</div><div class="bars">${days.map((d,i)=>`<div><b class="${i===6?'on':''}" style="height:${Math.max(3,Math.round(d.v/mx*100))}px"></b>${d.n}</div>`).join('')}</div></div>
     <div class="box" style="padding:6px 16px"><div style="padding:8px 0 4px">Операции</div>${L.length?L.slice().reverse().slice(0,8).map(l=>`<div class="row" style="font-size:15px"><span><span>${esc(l.name)}</span><br><span class="sm mut">${l.t==='issue'?'выпуск карты':'пополнение $'+l.usd}</span></span><span>+${rub((l.earn||0)+(l.earnFee||0)+(l.earnRate||0))}${l.ug?'<br><span class="tag">из Universal Gym</span>':''}</span></div>`).join(''):'<div class="row sm mut"><span>Пока пусто. Выпусти и пополни карту в демо — операции появятся здесь.</span></div>'}</div>
-    <div class="note">Заработок = твоя цена − цена Aura. В демо: выпуск ${rub(CFG.base)} → ${rub(CFG.issue)}, курс ${CFG.baseRate} → ${CFG.rate} ₽</div>
-    <button class="btn2" data-act="reset">Сбросить демо</button>`;
+    
+    <button class="btn2" data-act="reset">Выйти из аккаунта</button>`;
   }
 };
 
@@ -1947,7 +1952,6 @@ const loadTgLogin = () => tgLoginP || (tgLoginP = new Promise((ok, no) => { if (
 const go = scr => { V.scr = scr; render(); window.scrollTo(0,0); };
 const render0 = () => { if ((['card','issue4','gym'].concat(TABS)).includes(V.scr) && !S.card) V.scr='issue1'; const t = TABS.includes(V.scr); $('app').classList.toggle('withtabs', t); $('app').classList.toggle('withdock', V.scr === 'issue4'); $('app').innerHTML = R[V.scr]() + (t ? tabbar() : ''); };
 const today = () => new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
-const sbp = (sum, then) => sheet(`<div class="lbl">ОПЛАТА ЧЕРЕЗ СБП · ДЕМО</div><div class="big">${rub(sum)}</div><div class="mut" style="font-weight:700">Здесь откроется приложение твоего банка. В демо деньги не списываются.</div><button class="btn" id="ok">Оплачено</button><button class="btn2" data-act="close">Отмена</button>`) || ($('ok').onclick = () => { close(); then(); });
 
 // 12.12.2026: сервер в Яндекс Облаке (Россия) напрямую, без Cloudflare — работает в России и за границей без VPN
 const API = 'https://d5davp2fci85npggpfdv.laqt4bj7.apigw.yandexcloud.net';
@@ -1958,11 +1962,30 @@ const AGREE = () => { const a = V.ag || {}; const row = (k, html) => `<div class
   return `<div class="agb">${row('o','Я принимаю условия <a href="oferta.html">Публичной оферты</a>')}${row('c','Я даю <a href="consent.html">Согласие на обработку персональных данных</a> и ознакомлен с <a href="privacy.html">Политикой конфиденциальности</a>')}${row('a','Хочу получать новости и акции UG Карты в боте (по желанию)')}</div>`; };
 const agreed = () => { const a = V.ag || {}; if (a.o && a.c) return true; V.err = 'Отметь согласие с офертой и на обработку данных'; render(); return false; };
 const sendConsent = () => { const a = S.agree; if (!a || !S.tok) return; fetch(API + '/api/consent', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + S.tok }, body: JSON.stringify({ offer: a.v, consent: a.v, ads: !!a.ads }) }).then((r) => r.json()).then((j) => { if (j && j.ok) { delete S.agree; save(); } }).catch(() => {}); };
-const afterLogin = (j) => { if (V.ag && V.ag.o && V.ag.c) S.agree = { v: DOCS_V, ads: !!V.ag.a, t: Date.now() }; S.tok = j.token; delete S.lg; delete S.syncAt; if (j.user && j.user.phone) S.ph = j.user.phone; save(); V.err = ''; V.busy = false; V.link = ''; pullState(); setTimeout(sendConsent, 300); };
+const afterLogin = (j) => { if (V.ag && V.ag.o && V.ag.c) S.agree = { v: DOCS_V, ads: !!V.ag.a, t: Date.now() }; S.tok = j.token; delete S.lg; delete S.syncAt; if (j.user && j.user.phone) S.ph = j.user.phone; save(); V.err = ''; V.busy = false; V.link = ''; pullState(); loadCards().catch(() => {}); setTimeout(sendConsent, 300); };
 /* 12.12.2026: карты, баланс и операции — общие для Telegram, Safari и экрана «Домой» (хранятся на сервере за аккаунтом) */
-const SYNC = ['cards','ci','kyc','bal','log','ref'];
+const SYNC = ['kyc','ref'];  /* 19.12.2026: карты и операции — с сервера (Aura), не из «состояния» */
 /* 12.12.2026: после входа (возврат из Telegram) — на экран с картами; новому клиенту — на главный */
-const goWallet = async () => { try { await pullState(); } catch (e) {} go(S.card ? 'card' : 'issue1'); };
+const goWallet = async () => { try { await pullState(); } catch (e) {} try { await loadCards(); } catch (e) {} go(S.card ? 'card' : 'issue1'); };
+/* 19.12.2026: карты, баланс и операции — с сервера UG Card (Aura) */
+const authApi = async (path, data, method) => { const r = await fetch(API + path, { method: method || 'POST', headers: Object.assign({ 'Authorization': 'Bearer ' + S.tok }, method === 'GET' ? {} : { 'Content-Type': 'application/json' }), body: method === 'GET' ? undefined : JSON.stringify(data || {}) });
+  if (r.status === 401) { delete S.tok; rawSave(); relogin(); throw new Error('auth'); } let j = {}; try { j = await r.json(); } catch (e) {} return j; };
+const dShort = ts => new Date(ts).toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
+let cardsP = null;
+const loadCards = () => cardsP || (cardsP = loadCards0().finally(() => { cardsP = null; }));
+const loadCards0 = async () => { if (!S.tok) return;
+  const me = await authApi('/api/me', null, 'GET'); if (!me.ok) return;
+  S.test = !!me.test; if (me.user) { S.kyc = S.kyc || me.user.kyc === 'verified'; if (me.user.phone) S.ph = me.user.phone; }
+  const old = Object.fromEntries((S.cards||[]).map(c => [c.id, c]));
+  const list = (me.cards||[]).filter(c => ['active','frozen','pending'].includes(c.status));
+  const cards = await Promise.all(list.map(async c => { const o = old[c.id] || {}; const x = { id: c.id, tar: c.tariff, st: c.status, l4: c.last4 || o.l4 || '', bal: o.bal || 0, frz: c.status === 'frozen', ts: c.created_at, rub: c.price_rub };
+    { try { const i = await authApi('/api/cards/info', { card_id: c.id }); if (i.ok && i.card) { x.bal = Number(i.card.balance) || 0; x.frz = !!i.card.frozen; x.st = i.card.status === 'opened' ? (x.frz ? 'frozen' : 'active') : 'pending'; x.l4 = String(i.card.number_masked||'').replace(/\D/g,'').slice(-4) || x.l4; } } catch (e) {} }
+    return x; }));
+  const cur = S.card && S.card.id; S.cards = cards; S.ci = Math.max(0, cards.findIndex(c => c.id === cur)); S.card = cards[S.ci] || null;
+  if (V.open != null && !S.cards[V.open]) V.open = null;
+  let tops = []; try { const h = await authApi('/api/history', null, 'GET'); tops = (h.topups||[]).filter(t => t.status === 'done'); } catch (e) {}
+  S.log = cards.map(c => ({ t:'issue', ts:c.ts, d:dShort(c.ts), rub:c.rub||0 })).concat(tops.map(t => ({ t:'top', ts:t.created_at, d:dShort(t.created_at), usd:t.usd, rub:t.rub }))).sort((a,b) => a.ts - b.ts);
+  rawSave(); const a = document.activeElement; if (!(a && /INPUT|TEXTAREA/.test(a.tagName)) && !$('sheet').classList.contains('on')) render(); };
 const rawSave = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
 const pick = () => { const d = {}; SYNC.forEach(k => { if (S[k] !== undefined) d[k] = S[k]; }); return d; };
 const applyData = (d) => { SYNC.forEach(k => { if (d[k] !== undefined) S[k] = d[k]; }); if (!Array.isArray(S.cards)) S.cards = []; if (!Array.isArray(S.log)) S.log = []; S.ci = Math.min(S.ci||0, Math.max(0, S.cards.length-1)); S.card = S.cards[S.ci] || null; };
@@ -1988,7 +2011,8 @@ const pullOnce = async () => { if (!S.tok || pulling) return; pulling = true;
     else return;
     const a = document.activeElement; if (!(a && /INPUT|TEXTAREA/.test(a.tagName))) render(); }
   catch (e) { pulling = false; } };
-document.addEventListener('visibilitychange', () => { if (!document.hidden) pullState(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { pullState(); loadCards().catch(() => {}); } });
+if (S.tok) setTimeout(() => loadCards().catch(() => {}), 50);
 window.ugTgWidget = async (user) => { if (!user) return; V.err = ''; V.busy = false;
   try { const j = await api('/api/tg/widget', Object.assign({}, user, { ref: S.refBy || '' })); if (j.ok && j.token) { afterLogin(j); if (V.fromTile) goWallet(); else go(S.kyc ? 'issue3' : 'issue2'); } else { V.err = j.error || 'Не получилось войти. Попробуй ещё раз'; render(); } }
   catch (e) { V.err = 'Нет связи с сервером. Проверь интернет'; render(); } };
@@ -2039,41 +2063,45 @@ const ACT = {
   kyc: () => { S.kyc = true; save(); go('issue3'); },
   promo: () => { V.promo = ($('promo').value||'').trim().toUpperCase(); V.promoOk = V.promo === CFG.promo; render(); },
   closeCard: () => { V.mcBack = false; closeCard(); },
-  mcFlip: () => { V.mcBack = !V.mcBack; const f = document.querySelector('.mc-flip'); if (f) f.classList.toggle('on', V.mcBack); setTimeout(() => { const y = window.scrollY; render(); window.scrollTo(0, y); }, RM() ? 0 : 520); },
-  mcFrz: () => { S.card.frz = !S.card.frz; if (S.card.frz) V.mcBack = false; save(); const y = window.scrollY; render(); window.scrollTo(0, y); },
+  mcFlip: async () => { if (!V.mcBack && !crOf(S.card)) { if (S.card.st === 'pending' || V.busy) { loadCards().catch(() => {}); return; } V.busy = true;
+      try { const j = await authApi('/api/cards/details', { card_id: S.card.id }); V.busy = false; if (!j.ok) { sheet(`<div style="font-weight:700">${esc(j.error || 'Не получилось получить данные карты')}</div><button class="btn2" data-act="close">Понятно</button>`); return; } V.cr = { id: S.card.id, number: j.number, expiry: j.expiry, cvv: j.cvv }; }
+      catch (e) { V.busy = false; return; } if (V.scr !== 'card') { if ($('sheet').classList.contains('on')) ACT.req(); else render(); return; } }
+    V.mcBack = !V.mcBack; const f = document.querySelector('.mc-flip'); if (f) f.classList.toggle('on', V.mcBack); setTimeout(() => { const y = window.scrollY; render(); window.scrollTo(0, y); }, RM() ? 0 : 520); },
+  mcFrz: async () => { if (V.busy || S.card.st === 'pending') return; V.busy = true; const on = !S.card.frz;
+    try { const j = await authApi('/api/cards/freeze', { card_id: S.card.id, on }); if (j.ok) { S.card.frz = !!j.frozen; S.card.st = j.frozen ? 'frozen' : 'active'; if (S.card.frz) V.mcBack = false; rawSave(); } else sheet(`<div style="font-weight:700">${esc(j.error || 'Не получилось')}</div><button class="btn2" data-act="close">Понятно</button>`); } catch (e) {}
+    V.busy = false; const y = window.scrollY; render(); window.scrollTo(0, y); },
   addCard: () => { V.tar = 'prem'; V.promo = ''; V.promoOk = false; go('issue1'); },
-  payIssue: () => {
-    const off = V.promoOk ? CFG.promoOff : 0, sum = tarSel().p - off, tk = TAR[V.tar] ? V.tar : 'prem';
-    sbp(sum, () => {
-      const n = '4000' + String(Math.floor(1e11 + Math.random()*9e11)).slice(0,12);
-      const m = new Date(); 
-      const c = { num:n, exp: String(m.getMonth()+1).padStart(2,'0') + '/' + String((m.getFullYear()+3)%100), cvv: String(100+Math.floor(Math.random()*900)), name:'ДЖАМАЛ', tar: tk, bal:0 };
-      S.cards.push(c); S.ci = S.cards.length-1; S.card = c; V.open = S.ci;
-      S.log.push({ t:'issue', ts:Date.now(), d:today(), rub:sum, earn: sum - tarSel().base, name:'Ты (демо)', ug: V.promoOk });
-      save(); go('issue4');
-    });
-  },
-  payTop: () => {
-    const a = V.amt, r = topupRub(a);
-    sbp(r, () => {
-      S.card.bal = (S.card.bal||0) + a;
-      S.log.push({ t:'top', ts:Date.now(), d:today(), usd:a, rub:r, earnFee: a*tarCard().rate*tarCard().fee*0.5, earnRate: a*(tarCard().rate-CFG.baseRate), name:'Ты (демо)', ug:false });
-      save(); go('card');
-    });
-  },
-  req: () => { sheet(`<div style="font-size:20px">Данные карты</div>${reqHTML()}<div class="note">Демо · свайп или нажатие мимо окна — закрыть</div>`, 'compact'); bindLat(); },
+  /* 19.12.2026: выпуск и пополнение — на сервере (Aura). В тестовом режиме без оплаты; оплата по СБП — когда подключим боевой режим */
+  payIssue: async () => { if (V.busy) return; if (!S.tok) { go('login'); return; } const tk = TAR[V.tar] ? V.tar : 'prem';
+    if (!S.test) { V.err = 'Оплата по СБП скоро. Сейчас работает тестовый режим'; render(); return; }
+    V.err = ''; V.busy = true; render();
+    try { const j = await authApi('/api/cards/issue', { tariff: tk, test_free: true });
+      if (!j.ok) { V.busy = false; V.err = j.error || 'Не получилось выпустить карту'; render(); return; }
+      for (let i = 0; i < 12; i++) { await loadCards(); const c = S.cards.find(x => x.id === j.card_id); if (c && c.st !== 'pending') break; await new Promise(r => setTimeout(r, 5000)); }
+      V.busy = false; const n = S.cards.findIndex(x => x.id === j.card_id); if (n >= 0) { S.ci = n; S.card = S.cards[n]; V.open = n; } rawSave(); go('issue4'); }
+    catch (e) { V.busy = false; V.err = 'Нет связи с сервером. Проверь интернет'; render(); } },
+  payTop: async () => { if (V.busy || !S.card) return; const a = V.amt;
+    if (!S.test) { V.err = 'Оплата по СБП скоро. Сейчас работает тестовый режим'; render(); return; }
+    if (S.card.st !== 'active') { V.err = S.card.st === 'frozen' ? 'Карта заморожена — сначала разморозь' : 'Карта ещё выпускается — попробуй через пару минут'; render(); return; }
+    V.err = ''; V.busy = true; render();
+    try { const j = await authApi('/api/topup', { card_id: S.card.id, usd: a, test_free: true }); V.busy = false;
+      if (!j.ok) { V.err = j.error || 'Не получилось пополнить'; render(); return; }
+      await loadCards(); go('card'); }
+    catch (e) { V.busy = false; V.err = 'Нет связи с сервером. Проверь интернет'; render(); } },
+  req: () => { sheet(`<div style="font-size:20px">Данные карты</div>${reqHTML()}<div class="note">Свайп или нажатие мимо окна — закрыть</div>`, 'compact'); bindLat(); },
   flip: () => { const f = document.querySelector('.flip'); if (!f) return; f.classList.add('flipped'); setTimeout(ACT.req, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 480); },
   copyLat: () => { const v = (S.card.latin||'').trim(); if (v) { try { navigator.clipboard.writeText(v).catch(()=>{}); } catch(e) {} } },
-  chat: () => sheet(`<div class="lbl">ПОДДЕРЖКА · ДЕМО</div><div style="font-weight:700">Здесь откроется чат поддержки в Telegram. Ссылку поставим, когда будет аккаунт поддержки.</div><button class="btn2" data-act="close">Понятно</button>`),
+  chat: () => sheet(`<div class="lbl">ПОДДЕРЖКА</div><div style="font-weight:700">Здесь откроется чат поддержки в Telegram. Ссылку поставим, когда будет аккаунт поддержки.</div><button class="btn2" data-act="close">Понятно</button>`),
   pay_apple: () => ACT.payHow('apple'), pay_google: () => ACT.payHow('google'), pay_store: () => ACT.payHow('store'),
   plastSoon: () => sheet(`<div class="lbl">ПЛАСТИКОВАЯ КАРТА</div><div style="font-weight:700">Доставка входит в цену выпуска — ${rub(TAR.plast.p)}. Способ и сроки доставки уточним. Когда откроем оформление, сообщим здесь, в приложении.</div><button class="btn2" data-act="close">Понятно</button>`),
-  payHow: (k) => { const H = { apple:['APPLE PAY',['Открой карту в UG Карте и нажми «Добавить в Apple Wallet»','Или в приложении Wallet нажми «+» → «Дебетовая или кредитная карта» и введи данные карты','Подтверди карту кодом из уведомления']], google:['GOOGLE PAY',['Открой Google Кошелёк и нажми «Добавить в Кошелёк»','Выбери «Платёжная карта» и введи данные UG Карты','Подтверди карту кодом из уведомления']], store:['APP STORE',['Настройки → твоё имя → «Оплата и доставка»','Нажми «Добавить способ оплаты» → «Кредитная или дебетовая карта»','Введи данные UG Карты и адрес из раздела «Данные карты»']] }[k] || ['APPLE PAY',[]]; sheet(`<div class="lbl">${H[0]} · ДЕМО</div><ol style="margin:0;padding-left:20px;font-weight:700">${H[1].map(x=>`<li style="padding:4px 0">${x}</li>`).join('')}</ol><div class="sm mut">Заработает, когда подключим платформу карт.</div><button class="btn2" data-act="close">Понятно</button>`); },
+  payHow: (k) => { const H = { apple:['APPLE PAY',['Открой карту в UG Карте и нажми «Добавить в Apple Wallet»','Или в приложении Wallet нажми «+» → «Дебетовая или кредитная карта» и введи данные карты','Подтверди карту кодом из уведомления']], google:['GOOGLE PAY',['Открой Google Кошелёк и нажми «Добавить в Кошелёк»','Выбери «Платёжная карта» и введи данные UG Карты','Подтверди карту кодом из уведомления']], store:['APP STORE',['Настройки → твоё имя → «Оплата и доставка»','Нажми «Добавить способ оплаты» → «Кредитная или дебетовая карта»','Введи данные UG Карты и адрес из раздела «Данные карты»']] }[k] || ['APPLE PAY',[]]; sheet(`<div class="lbl">${H[0]}</div><ol style="margin:0;padding-left:20px;font-weight:700">${H[1].map(x=>`<li style="padding:4px 0">${x}</li>`).join('')}</ol><div class="sm mut">Заработает, когда подключим платформу карт.</div><button class="btn2" data-act="close">Понятно</button>`); },
   refQR: () => { const link = location.origin + location.pathname + '?ref=' + S.ref; sheet(`<div class="lbl">QR-КОД ТВОЕЙ ССЫЛКИ</div><div style="display:grid;place-items:center;padding:6px 0">${qrSVG(link)}</div><div class="sm mut" style="text-align:center">Друг наводит камеру — и открывает UG Карту по твоей ссылке</div><button class="btn2" data-act="close">Готово</button>`); },
-  refOut: () => sheet(`<div class="lbl">ВЫВОД НА КАРТУ · ДЕМО</div><div style="font-weight:700">На балансе пока $0. Когда друзья выпустят карты, выплату можно будет вывести на твою карту UG.</div><button class="btn2" data-act="close">Понятно</button>`),
+  refOut: () => sheet(`<div class="lbl">ВЫВОД НА КАРТУ</div><div style="font-weight:700">На балансе пока $0. Когда друзья выпустят карты, выплату можно будет вывести на твою карту UG.</div><button class="btn2" data-act="close">Понятно</button>`),
   agT: () => { if (event && event.target && event.target.closest('a')) return; const k = event.target.closest('[data-k]').dataset.k; V.ag = Object.assign({}, V.ag); V.ag[k] = !V.ag[k]; if (V.ag.o && V.ag.c && /оферт/.test(V.err||'')) V.err = ''; render(); },
   setTheme: () => { const b = event && event.target && event.target.closest('[data-th]'); if (!b) return; S.th = +b.dataset.th; save(); applyTheme(); render(); },
   apay: () => sheet(`<div class="lbl">APPLE PAY</div><div style="font-weight:700">Карта добавится в Wallet, когда подключим Aura. Для России нужно сменить регион iPhone.</div><button class="btn2" data-act="close">Понятно</button>`),
-  reset: () => sheet(`<div style="font-size:20px">Сбросить демо?</div><div class="mut" style="font-weight:700">Удалятся карта, баланс и операции. Это только в этом браузере.</div><button class="btn" id="ok">Сбросить</button><button class="btn2" data-act="close">Отмена</button>`) || ($('ok').onclick = () => { const tok = S.tok; S = fresh(); save(); /* 12.12.2026: сброс = выход: карты на сервере очищаются, Telegram отвязывается, вход заново */ if (tok) { const H = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok }; (async () => { try { await fetch(API + '/api/state', { method: 'POST', headers: H, body: JSON.stringify({ data: { cards: [], ci: 0, kyc: false, bal: 0, log: [] } }) }); await fetch(API + '/api/tg/unlink', { method: 'POST', headers: H }); await fetch(API + '/api/logout', { method: 'POST', headers: H }); } catch (e) {} })(); } V.promo=''; V.promoOk=false; close(); go('home'); }),
+  /* 19.12.2026: «Сбросить демо» → «Выйти из аккаунта»: карты остаются на сервере, после входа появятся снова */
+  reset: () => sheet(`<div style="font-size:20px">Выйти из аккаунта?</div><div class="mut" style="font-weight:700">Карты и баланс сохранятся — после входа они появятся снова.</div><button class="btn" id="ok">Выйти</button><button class="btn2" data-act="close">Отмена</button>`) || ($('ok').onclick = () => { const tok = S.tok; const th = S.th; S = fresh(); S.th = th; V.cr = null; V.open = null; save(); if (tok) { const H = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok }; (async () => { try { await fetch(API + '/api/logout', { method: 'POST', headers: H }); } catch (e) {} })(); } V.promo=''; V.promoOk=false; close(); go('home'); }),
   close
 };
 
@@ -2081,7 +2109,7 @@ document.addEventListener('click', e => {
   const op = e.target.closest('[data-open]'); if (op && window.__noTap && Date.now()-window.__noTap<400) return; if (op) { openCard(+op.dataset.open, op); return; }
   const pk = e.target.closest('[data-pick]'); if (pk) { S.ci = +pk.dataset.pick; S.card = S.cards[S.ci]; save(); render(); return; }
   const tb = e.target.closest('[data-tar]'); if (tb) { V.tar = tb.dataset.tar; if (V.scr==='issue1') { go('tdet'); return; } render(); return; }
-  const dc = e.target.closest('[data-doc]'); if (dc) { sheet(`<div class="lbl">ДОКУМЕНТ · ДЕМО</div><div class="big" style="font-size:24px">${dc.dataset.doc}</div><div class="mut" style="font-weight:700">Текст документа добавим перед запуском — его готовят вместе с платформой карт и юристом.</div><button class="btn2" data-act="close">Понятно</button>`); return; }
+  const dc = e.target.closest('[data-doc]'); if (dc) { sheet(`<div class="lbl">ДОКУМЕНТ</div><div class="big" style="font-size:24px">${dc.dataset.doc}</div><div class="mut" style="font-weight:700">Текст документа добавим перед запуском — его готовят вместе с платформой карт и юристом.</div><button class="btn2" data-act="close">Понятно</button>`); return; }
   const t = e.target.closest('[data-go],[data-act],[data-amt],[data-per],[data-copy]'); if (!t) return;
   if (t.dataset.go) { if (t.dataset.go === 'login') { V.loginBack = t.dataset.lb || 'tdet'; V.fromTile = !!t.dataset.lb; } go(t.dataset.go); }
   else if (t.dataset.act) ACT[t.dataset.act]();
@@ -2089,10 +2117,10 @@ document.addEventListener('click', e => {
   else if (t.dataset.per) { V.per = t.dataset.per; render(); }
   else if (t.dataset.copy) { try { navigator.clipboard.writeText(t.dataset.copy).then(()=>{ if (t.classList.contains('cp')) t.classList.add('done'); else t.textContent='Скопировано'; }).catch(()=>{}); } catch(err) {} }
 });
-document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 10 && v <= 10000000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
+document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 15 && v <= 10000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.19-4';
+const UG_VER = '2026.12.19-5';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
