@@ -353,7 +353,7 @@ document.documentElement.style.setProperty('--tbg', `url(${TRAVBG})`); document.
 document.documentElement.style.setProperty('--sbg', `url(${typeof SUBBG!=='undefined'?SUBBG:CARDBG})`); document.documentElement.style.setProperty('--sbg2', `url(${SUBBG2})`);
 document.documentElement.style.setProperty('--gbg', `url(${GYMBG})`);
 const cardV = (num, name, c = S.card) => `<div class="cardv ${c ? (c.tar==='std' ? 't-std' : c.tar==='trav' ? 't-trav' : c.tar==='plast' ? 't-plast' : 't-prem') : ''}"><div style="display:flex;justify-content:space-between"><img class="ug" src="${LOGOC}" alt="UG" draggable="false"><div class="tagc">${c && (c.tar==='prem' || c.tar==='std' || c.tar==='trav') ? '' : `<span class="chip">Для всего</span>`}</div></div>${c && c.id ? `<div class="cbal"><div class="bal">${usd(c.bal||0)}</div><div class="l4">•••• ${esc(c.l4||'••••')}</div></div>` : `<div class="num">${num}</div>`}<div class="ft"><span>${c && c.tar==='prem' ? 'Premium Gold' : c && c.tar==='std' ? 'Для подписок' : c && c.tar==='trav' ? 'Моё путешествие' : esc(name)}</span><span>VISA</span></div></div>`;
-const TAR = { std:{ n:'UG Подписки', d:'Для оплаты подписок и сервисов: музыка, кино, ИИ, игры', p:2990, base:1650, fee:0, tx:0.25, rate:94.2 }, trav:{ n:'Моё путешествие', d:'Для поездок: отели, такси, подписки', p:3990, base:1650, fee:0, tx:0.25, rate:91.7 }, prem:{ n:'Золотая Премиум', d:'Для всего: подписки, покупки, поездки. Лучший курс, без комиссий', p:9900, base:1650, fee:0, tx:0, rate:89.2 }, plast:{ n:'VIP пластиковая', d:'Пластиковая карта — платить в магазинах без телефона. Лучший курс, без комиссий', p:18600, base:1650, fee:0, tx:0, rate:89.2 } }; const tarSel = () => TAR[V.tar] || TAR.prem;
+const TAR = { std:{ n:'UG Подписки', d:'Для оплаты подписок и сервисов: музыка, кино, ИИ, игры', p:2990, base:1650, fee:0, tx:0.25, rate:101.38 }, trav:{ n:'Моё путешествие', d:'Для поездок: отели, такси, подписки', p:3990, base:1650, fee:0, tx:0.25, rate:95.47 }, prem:{ n:'Золотая Премиум', d:'Для всего: подписки, покупки, поездки. Лучший курс, без комиссий', p:9900, base:1650, fee:0, tx:0, rate:90.4 }, plast:{ n:'VIP пластиковая', d:'Пластиковая карта — платить в магазинах без телефона. Лучший курс, без комиссий', p:18600, base:1650, fee:0, tx:0, rate:90.4 } }; const tarSel = () => TAR[V.tar] || TAR.prem;
 const tarCard = () => TAR[(S.card && S.card.tar) || 'prem'];
 const feeTxt = t => t.fee ? `+${Math.round(t.fee*100)}%` : 'без комиссии';
 const txTxt = t => t.tx ? `$${t.tx.toFixed(2)}` : 'бесплатно'; const svcTxt = t => `${rub(t.p)} в год`;
@@ -2120,7 +2120,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 15 && v <= 10000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.19-5';
+const UG_VER = '2026.12.19-6';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
