@@ -375,7 +375,7 @@ const feeTxt = t => t.fee ? `+${Math.round(t.fee*100)}%` : 'без комисс�
 const txTxt = t => t.tx ? `$${t.tx.toFixed(2)}` : 'бесплатно'; const svcTxt = t => `${rub(t.p)} в год`;
 const topupRub = a => a * tarCard().rate * (1 + tarCard().fee);
 const gymSub = () => !S.card ? 'Купи карту UG — скидка '+CFG.ugOff+'% и '+CFG.ugFreeMonths+' месяцев подписки' : (S.log.some(l=>l.t==='top') ? 'подписка '+CFG.ugFreeMonths+' мес. активирована' : 'скидка '+CFG.ugOff+'% активирована');
-const opRow = l => `<div class="row sm"><span><span>${l.t==='top'?'Пополнение по СБП':'Выпуск карты'}</span><br><span class="mut">${l.d}</span></span><span>${l.t==='top'?'+'+usd(l.usd):(l.rub?'−'+rub(l.rub):'тест')}</span></div>`;
+const opRow = l => l.t==='fee' ? `<div class="row sm" style="gap:10px"><span style="min-width:0;flex:1"><span>${l.kind==='decline'?'Комиссия за отклонённую оплату':'Комиссия за операцию'}</span><br><span class="mut" style="white-space:normal;overflow-wrap:anywhere">${l.d}${l.m?' · '+esc(l.m):''}${l.held?'':'<br>удержим при пополнении'}</span></span><span style="flex:none">−${usd(l.usd)}</span></div>` : `<div class="row sm"><span><span>${l.t==='top'?'Пополнение по СБП':'Выпуск карты'}</span><br><span class="mut">${l.d}</span></span><span>${l.t==='top'?'+'+usd(l.usd):(l.rub?'−'+rub(l.rub):'тест')}</span></div>`;
 const TABS = ['card','hist','support','profile'];
 const tabbar = () => `<div class="dock"><button class="btn sbpb" data-go="topup"><img src="${SBP}" alt="" class="sbpi">Пополнить</button><nav class="tabs2">${[['card','Главная','<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'],['hist','История','<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'],['support','Поддержка','<path d="M5 5h14v10H9l-4 4z"/>'],['profile','Профиль','<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>']].map(([k,t,ic])=>`<button class="${V.scr===k?'on':''}" data-go="${k}" aria-label="${t}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><span>${t}</span></button>`).join('')}</nav></div>`;
 const cardFlip = () => `<button class="flip" data-act="flip" aria-label="Показать данные карты"><div class="inner">${cardV(masked(), S.card.name)}<div class="cardv back${S.card && S.card.tar==='std' ? ' t-std' : ''}" aria-hidden="true"><div class="band"></div><div class="cvvl"><span class="sm">CVV</span><span class="cvvb">•••</span></div><div class="ft"><span>UG</span><span>VISA</span></div></div></div></button>`;
@@ -1720,13 +1720,13 @@ const R = {
     ${top('profile','<span>Тарифы и комиссии</span>')}
     <div class="box" style="padding:4px 16px">
       <div class="row"><span class="mut">Скидка по промокоду Universal Gym</span><span>−${rub(CFG.promoOff)}</span></div>
-      <div class="row" style="border:0"><span class="mut">Мин. пополнение</span><span>$10</span></div>
+      <div class="row" style="border:0"><span class="mut">Мин. пополнение</span><span>$15</span></div>
     </div>
     ${['std','trav','prem','plast'].map(k => { const t = TAR[k]; return `<div class="box" style="padding:4px 16px"><div class="row"><span style="font-size:19px">${t.n}</span><span style="font-size:19px">${rub(t.p)}</span></div>
       <div class="row"><span class="mut">Курс</span><span>$1 = ${t.rate.toFixed(2)} ₽</span></div>
       <div class="row"><span class="mut">Комиссия пополнения</span><span class="wr">${feeTxt(t)}</span></div>
-      <div class="row"><span class="mut">Каждая операция*</span><span class="wr">${txTxt(t)}</span></div>       <div class="row" style="border:0"><span class="mut">Обслуживание</span><span class="wr">1-й год включён</span></div>       <div class="row" style="border:0"><span class="mut">Продление через год</span><span class="wr">${svcTxt(t)}</span></div></div>`; }).join('')}
-    <div class="note">* в том числе отклонённые и предварительные списания.</div>`,
+      <div class="row"><span class="mut">Каждая операция*</span><span class="wr">${txTxt(t)}</span></div>${t.tx?'<div class="row"><span class="mut">Отклонённая операция</span><span class="wr">$0.50</span></div>':''}       <div class="row" style="border:0"><span class="mut">Обслуживание</span><span class="wr">1-й год включён</span></div>       <div class="row" style="border:0"><span class="mut">Продление через год</span><span class="wr">${svcTxt(t)}</span></div></div>`; }).join('')}
+    <div class="note">* каждая попытка оплаты, в том числе предварительные списания. Комиссии удерживаются при следующем пополнении карты.</div>`,
 
   issue1: () => `
     ${top(S.card?'card':'home')}
@@ -1745,7 +1745,7 @@ const R = {
     const k = V.tar || 'prem', P = k === 'plast', t = P ? null : TAR[k];
     const name = P ? 'VIP' : t.n, sub = P ? 'Пластиковая карта — платить в магазинах без телефона' : k==='prem' ? 'Для всего: подписки, покупки, поездки' : k==='trav' ? 'Для поездок: отели, такси, подписки' : 'Для оплаты подписок и сервисов в долларах';
     const T = TAR[k];
-    const cond = [['Выпуск карты', rub(T.p)],['Курс', `$1 = ${T.rate.toFixed(2)} ₽`],['Комиссия за пополнение', feeTxt(T)],['Комиссия за операцию', txTxt(T)],['Обслуживание','1-й год включён'],['Продление через год', svcTxt(T)]].concat(P ? [['Срок действия','до 01/2031'],['Доставка','Входит в цену · сроки уточним']] : []);
+    const cond = [['Выпуск карты', rub(T.p)],['Курс', `$1 = ${T.rate.toFixed(2)} ₽`],['Комиссия за пополнение', feeTxt(T)],['Комиссия за операцию', txTxt(T)]].concat(T.tx ? [['Отклонённая операция', '$0.50']] : []).concat([['Обслуживание','1-й год включён'],['Продление через год', svcTxt(T)]].concat(P ? [['Срок действия','до 01/2031'],['Доставка','Входит в цену · сроки уточним']] : []));
     return `
     ${top('issue1')}
     <div class="td-hero k-${k}"><div class="tc-img ${k==='std'?'t-std':k==='trav'?'t-trav':k==='plast'?'t-plast':'t-prem'}"><img src="${LOGOC}" alt="">${P?'<svg class="nfc" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8.5 9a4.5 4.5 0 0 1 0 6"/><path d="M11.5 6.5a8 8 0 0 1 0 11"/><path d="M14.5 4a11.5 11.5 0 0 1 0 16"/><path d="M5.5 11.2a1.5 1.5 0 0 1 0 1.6"/></svg>':''}</div>
@@ -1862,7 +1862,7 @@ const R = {
         <button class="${sh?'on':''}" data-act="mcFlip">${'<i>'+ic(sh?'<path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a16 16 0 0 1-3 3.4M6.6 6.6C4.3 8.1 3 12 3 12s4 6 9 6c1.6 0 3-.4 4.3-1.1"/>':'<path d="M2.5 12S6.5 5.5 12 5.5 21.5 12 21.5 12 17.5 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>')+'</i>'}${sh?'Скрыть':'Реквизиты'}</button>
         <button ${cr?`data-copy="${esc(cr.number.replace(/\s/g,''))}"`:'data-act="mcFlip"'}>${'<i>'+ic('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/>')+'</i>'}Номер</button>
       </div>
-      <div><div class="mc-h" style="margin-bottom:6px"><span>Баланс</span><span style="font-size:24px">${usd(c.bal||0)}</span></div></div>
+      <div><div class="mc-h" style="margin-bottom:6px"><span>Баланс</span><span style="font-size:24px">${usd(c.bal||0)}</span></div>${c.owed?`<div class="sm mut" style="display:flex;justify-content:space-between"><span>Комиссии к удержанию</span><span>−${usd(c.owed)}</span></div>`:''}</div>
     </div>
     ${inTransit(c) ? SHIPBOX(c) : ''}
     <div class="box"><div style="font-size:20px;margin-bottom:4px">Данные карты</div>${reqHTML()}</div>
@@ -1903,9 +1903,9 @@ const R = {
     return `
     ${top(S.card?'card':'home','<span class="mut">Пополнение</span>')}
     <h1>Сколько положить?</h1>
-    <div class="box"><div class="lbl">НА КАРТУ</div><div class="big">$ ${V.amt}</div><div class="mut">≈ ${rub(r)} · курс ${tarCard().rate.toFixed(2)} ₽ за $1 ${tarCard().fee ? '+ '+Math.round(tarCard().fee*100)+'%' : '· без комиссии'}</div></div>
+    <div class="box"><div class="lbl">${S.card && S.card.owed ? 'ПОПОЛНЕНИЕ' : 'НА КАРТУ'}</div><div class="big">$ ${V.amt}</div>${S.card && S.card.owed ? `<div class="sm" style="color:var(--acc2)">Удержим комиссии ${usd(S.card.owed)} — на карту придёт ${usd(Math.max(0, V.amt - S.card.owed))}</div>` : ''}<div class="mut">≈ ${rub(r)} · курс ${tarCard().rate.toFixed(2)} ₽ за $1 ${tarCard().fee ? '+ '+Math.round(tarCard().fee*100)+'%' : '· без комиссии'}</div></div>
     <div class="grid4">${[20,50,100,200].map(a=>`<button class="chip ${V.amt===a?'on':''}" data-amt="${a}">$${a}</button>`).join('')}</div>
-    <label class="sm mut" for="amt">Своя сумма, $ (от 15)</label>
+    <label class="sm mut" for="amt">Своя сумма, $ (от ${15 + Math.ceil((S.card && S.card.owed || 0)*100)/100})</label>
     <input class="f" id="amt" inputmode="decimal" placeholder="Например, 35" autocomplete="off">
     <div class="bottom"><div class="note">${S.test?'Тестовый режим: рубли не списываются, на карту приходят тестовые доллары':'Итоговая сумма в рублях видна до оплаты'}</div>${V.err?`<div class="sm" style="color:var(--acc2)">${esc(V.err)}</div>`:''}<button class="btn sbpb" data-act="payTop"${V.busy?' disabled':''}><img src="${SBP}" alt="" class="sbpi">${V.busy?'Пополняем…':S.test?'Пополнить $ '+V.amt+' (тест)':'Оплатить '+rub(r)}</button></div>`;
   },
@@ -2012,12 +2012,13 @@ const loadCards0 = async () => { if (!S.tok) return;
   const old = Object.fromEntries((S.cards||[]).map(c => [c.id, c]));
   const list = (me.cards||[]).filter(c => ['active','frozen','pending'].includes(c.status));
   const cards = await Promise.all(list.map(async c => { const o = old[c.id] || {}; const x = { id: c.id, tar: c.tariff, st: c.status, l4: c.last4 || o.l4 || '', bal: o.bal || 0, frz: c.status === 'frozen', ts: c.created_at, rub: c.price_rub };
-    { try { const i = await authApi('/api/cards/info', { card_id: c.id }); if (i.ok && i.card) { x.bal = Number(i.card.balance) || 0; x.frz = !!i.card.frozen; x.st = i.card.status === 'opened' ? (x.frz ? 'frozen' : 'active') : 'pending'; x.l4 = String(i.card.number_masked||'').replace(/\D/g,'').slice(-4) || x.l4; x.ship = i.card.shipment_stage || null; x.trk = i.card.tracking || null; } } catch (e) {} }
+    { try { const i = await authApi('/api/cards/info', { card_id: c.id }); if (i.ok && i.card) { x.bal = Number(i.card.balance) || 0; x.frz = !!i.card.frozen; x.st = i.card.status === 'opened' ? (x.frz ? 'frozen' : 'active') : 'pending'; x.l4 = String(i.card.number_masked||'').replace(/\D/g,'').slice(-4) || x.l4; x.ship = i.card.shipment_stage || null; x.trk = i.card.tracking || null; x.owed = Number(i.card.fees_owed) || 0; } } catch (e) {} }
     return x; }));
   const cur = S.card && S.card.id; S.cards = cards; S.ci = Math.max(0, cards.findIndex(c => c.id === cur)); S.card = cards[S.ci] || null;
   if (V.open != null && !S.cards[V.open]) V.open = null;
   let tops = []; try { const h = await authApi('/api/history', null, 'GET'); tops = (h.topups||[]).filter(t => t.status === 'done'); } catch (e) {}
-  S.log = cards.map(c => ({ t:'issue', ts:c.ts, d:dShort(c.ts), rub:c.rub||0 })).concat(tops.map(t => ({ t:'top', ts:t.created_at, d:dShort(t.created_at), usd:t.usd, rub:t.rub }))).sort((a,b) => a.ts - b.ts);
+  let fees = []; try { const f = await authApi('/api/fees'); fees = f.fees || []; } catch (e) {}
+  S.log = cards.map(c => ({ t:'issue', ts:c.ts, d:dShort(c.ts), rub:c.rub||0 })).concat(tops.map(t => ({ t:'top', ts:t.created_at, d:dShort(t.created_at), usd:t.usd, rub:t.rub })), fees.map(f => ({ t:'fee', ts:f.at, d:dShort(f.at), usd:f.usd, kind:f.kind, m:f.merchant, held:f.held }))).sort((a,b) => a.ts - b.ts);
   rawSave(); const a = document.activeElement; if (!(a && /INPUT|TEXTAREA/.test(a.tagName)) && !$('sheet').classList.contains('on')) render(); };
 const rawSave = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
 const pick = () => { const d = {}; SYNC.forEach(k => { if (S[k] !== undefined) d[k] = S[k]; }); return d; };
@@ -2163,7 +2164,7 @@ document.addEventListener('input', e => { if (e.target.dataset && e.target.datas
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 document.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.adr) V.adr = Object.assign(V.adr || {}, { [e.target.dataset.adr]: e.target.value }); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.19-10';
+const UG_VER = '2026.12.19-11';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
