@@ -1720,7 +1720,7 @@ const R = {
     ${top('profile','<span>Тарифы и комиссии</span>')}
     <div class="box" style="padding:4px 16px">
       <div class="row"><span class="mut">Скидка по промокоду Universal Gym</span><span>−${rub(CFG.promoOff)}</span></div>
-      <div class="row" style="border:0"><span class="mut">Мин. пополнение</span><span>$15</span></div>
+      <div class="row" style="border:0"><span class="mut">Мин. пополнение</span><span>$5</span></div>
     </div>
     ${['std','trav','prem','plast'].map(k => { const t = TAR[k]; return `<div class="box" style="padding:4px 16px"><div class="row"><span style="font-size:19px">${t.n}</span><span style="font-size:19px">${rub(t.p)}</span></div>
       <div class="row"><span class="mut">Курс</span><span>$1 = ${t.rate.toFixed(2)} ₽</span></div>
@@ -1905,7 +1905,7 @@ const R = {
     <h1>Сколько положить?</h1>
     <div class="box"><div class="lbl">${S.card && S.card.owed ? 'ПОПОЛНЕНИЕ' : 'НА КАРТУ'}</div><div class="big">$ ${V.amt}</div>${S.card && S.card.owed ? `<div class="sm" style="color:var(--acc2)">Удержим комиссии ${usd(S.card.owed)} — на карту придёт ${usd(Math.max(0, V.amt - S.card.owed))}</div>` : ''}<div class="mut">≈ ${rub(r)} · курс ${tarCard().rate.toFixed(2)} ₽ за $1 ${tarCard().fee ? '+ '+Math.round(tarCard().fee*100)+'%' : '· без комиссии'}</div></div>
     <div class="grid4">${[20,50,100,200].map(a=>`<button class="chip ${V.amt===a?'on':''}" data-amt="${a}">$${a}</button>`).join('')}</div>
-    <label class="sm mut" for="amt">Своя сумма, $ (от ${15 + Math.ceil((S.card && S.card.owed || 0)*100)/100})</label>
+    <label class="sm mut" for="amt">Своя сумма, $ (от ${5 + Math.ceil((S.card && S.card.owed || 0)*100)/100})</label>
     <input class="f" id="amt" inputmode="decimal" placeholder="Например, 35" autocomplete="off">
     <div class="bottom"><div class="note">${S.test?'Тестовый режим: рубли не списываются, на карту приходят тестовые доллары':'Итоговая сумма в рублях видна до оплаты'}</div>${V.err?`<div class="sm" style="color:var(--acc2)">${esc(V.err)}</div>`:''}<button class="btn sbpb" data-act="payTop"${V.busy?' disabled':''}><img src="${SBP}" alt="" class="sbpi">${V.busy?'Пополняем…':S.test?'Пополнить $ '+V.amt+' (тест)':'Оплатить '+rub(r)}</button></div>`;
   },
@@ -2160,11 +2160,11 @@ document.addEventListener('click', e => {
   else if (t.dataset.per) { V.per = t.dataset.per; render(); }
   else if (t.dataset.copy) { try { navigator.clipboard.writeText(t.dataset.copy).then(()=>{ if (t.classList.contains('cp')) t.classList.add('done'); else t.textContent='Скопировано'; }).catch(()=>{}); } catch(err) {} }
 });
-document.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.adr) { V.adr = Object.assign(V.adr || {}, { [e.target.dataset.adr]: e.target.value }); return; } if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 15 && v <= 10000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
+document.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.adr) { V.adr = Object.assign(V.adr || {}, { [e.target.dataset.adr]: e.target.value }); return; } if (e.target.id === 'amt') { const v = parseFloat(e.target.value.replace(',','.')); if (v >= 5 && v <= 10000) { V.amt = Math.round(v*100)/100; const pos = e.target.value; render(); const i=$('amt'); i.value=pos; i.focus(); } } });
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
 document.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.adr) V.adr = Object.assign(V.adr || {}, { [e.target.dataset.adr]: e.target.value }); });
 /* Автообновление: каждые 30 секунд проверяем, не вышла ли новая версия */
-const UG_VER = '2026.12.19-11';
+const UG_VER = '2026.12.19-12';
 const checkUpdate = () => {
   if (document.hidden) return;
   const busy = $('sheet').classList.contains('on') || (document.activeElement && document.activeElement.tagName === 'INPUT');
